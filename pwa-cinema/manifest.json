@@ -1,0 +1,21 @@
+{
+  "name": "CinePass - Đặt Vé Xem Phim Siêu Cấp",
+  "short_name": "CinePass",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#e50914",
+  "description": "Ứng dụng đặt vé xem phim trực tuyến hiện đại, nhanh chóng.",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=192&auto=format&fit=crop&q=80",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=512&auto=format&fit=crop&q=80",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

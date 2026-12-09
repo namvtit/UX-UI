@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070a12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>CinePass - Trải Nghiệm Đặt Vé Điện Ảnh Đỉnh Cao</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Be Vietnam Pro + Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-title: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    /* Safe Area Notch Avoidance */
+    .notch-padding-top {
+      padding-top: max(env(safe-area-inset-top, 0px), 16px);
+    }
+    .safe-top-header {
+      padding-top: max(env(safe-area-inset-top, 0px), 14px);
+    }
+    .safe-bottom-nav {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+    }
+    .font-cinema {
+      font-family: var(--font-title);
+      letter-spacing: 0.015em;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .cinema-glow {
+      box-shadow: 0 0 35px -5px rgba(225, 29, 72, 0.45);
+    }
+    .cinema-card-glow:hover {
+      box-shadow: 0 10px 30px -10px rgba(225, 29, 72, 0.35);
+    }
+    @keyframes scanLine {
+      0% { top: 10%; opacity: 0.3; }
+      50% { top: 90%; opacity: 1; }
+      100% { top: 10%; opacity: 0.3; }
+    }
+    .scanner-laser {
+      animation: scanLine 2s infinite ease-in-out;
+    }
+    @keyframes botPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(225, 29, 72, 0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(225, 29, 72, 0.75); }
+    }
+    .ai-btn-pulse {
+      animation: botPulse 2.8s infinite ease-in-out;
+    }
+    /* Radar sweep animation */
+    @keyframes radarSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      animation: radarSweep 1.6s linear infinite;
+    }
+    @keyframes radarPing {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .radar-ping {
+      animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .film-grain {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="bg-[#05070d] text-slate-100 min-h-screen flex justify-center selection:bg-rose-600 selection:text-white">
+  
+  <!-- Mobile Container (Max W 480px) -->
+  <div id="app" class="w-full max-w-md bg-[#080c16] min-h-screen flex flex-col relative shadow-2xl border-x border-slate-800/80 pb-20 overflow-x-hidden film-grain">
+
+    <!-- Top Header (Shifted down to clear notches / Dynamic Island) -->
+    <header id="top-header" class="sticky top-0 z-40 bg-[#080c16]/95 backdrop-blur-xl px-4 py-3 safe-top-header border-b border-slate-800/80 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer group" onclick="navigate('home')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 via-red-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-600/30 group-hover:scale-105 transition-transform">
+          <i data-lucide="clapperboard" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <span class="font-cinema font-extrabold text-base tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-orange-300 to-amber-200">CINEPASS</span>
+          <div class="text-[10px] text-slate-400 flex items-center gap-1 font-medium -mt-0.5">
+            <i data-lucide="map-pin" class="w-3 h-3 text-rose-500"></i> CGV Landmark 81 • IMAX Laser
+          </div>
+        </div>
+      </div>
+      
+      <!-- Right actions: QR Scanner + Auth Toggle -->
+      <div class="flex items-center gap-2">
+        <button onclick="openQrScannerModal()" title="Quét vé vào rạp" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-700/80 flex items-center justify-center text-slate-300 hover:text-white hover:border-rose-500 transition-all hover:scale-105">
+          <i data-lucide="scan-line" class="w-4 h-4 text-rose-400"></i>
+        </button>
+        <div id="auth-header-btn"></div>
+      </div>
+    </header>
+
+    <!-- Main Screens View Container -->
+    <main id="content" class="flex-1 flex flex-col">
+      <!-- Screen contents dynamically rendered -->
+    </main>
+
+    <!-- Bottom Navigation Bar: Includes AI Assistant directly inside the PWA frame -->
+    <nav id="bottom-nav" class="fixed bottom-0 max-w-md w-full bg-[#070a13]/95 backdrop-blur-xl border-t border-slate-800/90 py-2.5 px-3 safe-bottom-nav flex justify-around items-center z-50">
+      <button onclick="navigate('home')" id="nav-home" class="nav-btn flex flex-col items-center gap-1 text-rose-500 transition-all">
+        <i data-lucide="film" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Phim</span>
+      </button>
+
+      <button onclick="navigate('cinemas')" id="nav-cinemas" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+        <i data-lucide="map-pin" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Tìm rạp</span>
+      </button>
+
+      <!-- Center In-Frame AI Agent Trigger Button -->
+      <button onclick="toggleAiDrawer(true)" class="ai-btn-pulse flex flex-col items-center justify-center -mt-5 bg-gradient-to-tr from-rose-600 via-pink-600 to-amber-500 text-white w-12 h-12 rounded-full shadow-lg shadow-rose-600/50 border-2 border-[#070a13] transition-transform active:scale-90">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span class="text-[8px] font-extrabold font-cinema uppercase">AI BOT</span>
+      </button>
+
+      <button onclick="navigate('tickets')" id="nav-tickets" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all relative">
+        <div class="relative">
+          <i data-lucide="ticket" class="w-5 h-5"></i>
+          <span id="ticket-badge" class="hidden absolute -top-1 -right-2 bg-rose-500 text-[9px] font-bold text-white px-1.5 rounded-full ring-2 ring-[#070a13]">1</span>
+        </div>
+        <span class="text-[10px] font-medium">Vé xem</span>
+      </button>
+
+      <button onclick="navigate('profile')" id="nav-profile" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Cá nhân</span>
+      </button>
+    </nav>
+
+    <!-- Global Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 bg-slate-900/95 border border-rose-500/50 shadow-2xl shadow-rose-950/60 rounded-xl px-4 py-2.5 text-xs text-white flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-msg">Thông báo thành công</span>
+    </div>
+
+    <!-- ============================================================
+         MODAL 1: AI AGENT CHAT RECOMMENDATION DRAWER
+    ============================================================ -->
+    <div id="ai-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-center items-end opacity-0 pointer-events-none transition-opacity duration-300">
+      <div id="ai-modal-box" class="w-full max-w-md bg-[#0e1424] border-t border-slate-700/80 rounded-t-3xl p-4 flex flex-col max-h-[85vh] h-[580px] shadow-2xl transform translate-y-full transition-transform duration-300">
+        
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-500 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-rose-500/30">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-xs font-bold text-white font-cinema">CineBot AI Assistant</h3>
+                <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.2 rounded-full border border-emerald-500/30">Online</span>
+              </div>
+              <p class="text-[10px] text-slate-400">Gợi ý phim điện ảnh & tự động chọn combo bắp nước</p>
+            </div>
+          </div>
+          <button onclick="toggleAiDrawer(false)" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center hover:bg-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="ai-chat-history" class="flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col gap-3">
+          <div class="flex items-start gap-2">
+            <div class="w-6 h-6 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center shrink-0 text-xs">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700/60 p-3 rounded-2xl rounded-tl-none max-w-[85%] text-xs text-slate-200 shadow-sm leading-relaxed">
+              Chào bạn! Hôm nay bạn muốn xem phim gì hay đi cùng ai? Mình có thể gợi ý siêu phẩm đỉnh nhất đang chiếu tại rạp và chọn sẵn bắp nước ngon tuyệt cho bạn nha!
+            </div>
+          </div>
+        </div>
+
+        <div class="py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-800/60">
+          <button onclick="sendQuickPrompt('Tối nay đi xem với người yêu nên chọn phim gì lãng mạn & bom tấn?')" class="whitespace-nowrap bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-full transition-all flex items-center gap-1">
+            <i data-lucide="heart" class="w-3 h-3 text-rose-400"></i> Phim đi xem với người yêu?
+          </button>
+          <button onclick="sendQuickPrompt('Gợi ý phim hành động kỹ xảo mãn nhãn nhất hôm nay')" class="whitespace-nowrap bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-full transition-all">
+            🚀 Phim hành động kỹ xảo?
+          </button>
+          <button onclick="sendQuickPrompt('Phim nào đang được chấm điểm cao nhất tuần này?')" class="whitespace-nowrap bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-full transition-all">
+            ⭐ Top 1 đánh giá cao?
+          </button>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <input 
+            type="text" 
+            id="ai-user-input" 
+            placeholder="Hỏi AI bất kỳ điều gì về phim rạp..." 
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-rose-500"
+            onkeypress="if(event.key === 'Enter') handleAiSend()"
+          />
+          <button onclick="handleAiSend()" class="bg-gradient-to-r from-rose-600 to-pink-600 hover:opacity-90 text-white p-2.5 rounded-xl shadow-lg shadow-rose-600/30">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 2: FAKE QR SCANNER GATE CHECK-IN
+    ============================================================ -->
+    <div id="scanner-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+      <div class="w-full max-w-sm bg-[#0e1424] border border-slate-700/80 rounded-3xl p-5 flex flex-col items-center shadow-2xl relative">
+        <button onclick="closeQrScannerModal()" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center hover:bg-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+
+        <div class="w-12 h-12 rounded-2xl bg-rose-600/20 text-rose-500 flex items-center justify-center mb-2">
+          <i data-lucide="scan" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm font-bold text-white font-cinema tracking-wide">CỔNG SOÁT VÉ ĐIỆN TỬ</h3>
+        <p class="text-[11px] text-slate-400 text-center mt-1">Hướng camera vào mã QR trên vé để mở cửa tự động vào phòng chiếu CGV</p>
+
+        <!-- Simulated Camera Viewfinder -->
+        <div class="relative w-56 h-56 bg-slate-950 rounded-2xl border-2 border-dashed border-rose-500/60 mt-4 overflow-hidden flex items-center justify-center shadow-inner">
+          <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&auto=format&fit=crop&q=80" class="w-full h-full object-cover opacity-25 filter blur-[1px]" alt="Cinema hall"/>
+          
+          <div class="absolute left-2 right-2 h-0.5 bg-rose-500 shadow-[0_0_12px_#f43f5e] scanner-laser"></div>
+          
+          <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-rose-400"></div>
+          <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-rose-400"></div>
+          <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-rose-400"></div>
+          <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-rose-400"></div>
+
+          <div class="absolute w-28 h-28 border border-white/20 rounded-lg flex flex-col items-center justify-center bg-black/40 backdrop-blur-xs">
+            <i data-lucide="qr-code" class="w-12 h-12 text-rose-300/80 animate-pulse"></i>
+            <span class="text-[8px] font-mono text-slate-300 mt-1">Đang quét mã...</span>
+          </div>
+        </div>
+
+        <div class="w-full mt-5 flex flex-col gap-2">
+          <button onclick="triggerSimulatedScanSuccess()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-1.5 transition-all">
+            <i data-lucide="check-circle" class="w-4 h-4"></i> Mô Phỏng Quét Vé Thành Công
+          </button>
+          <button onclick="closeQrScannerModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs py-2.5 rounded-xl">
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW fail:', err));
+      });
+    }
+
+    /* ============================================================
+       RICH MOCK DATA WITH EXTENSIVE MOVIES, CINEMAS & COMBOS
+    ============================================================ */
+    const MOCK_DATA = {
+      user: {
+        isLoggedIn: true,
+        name: "Hoàng Long",
+        email: "long.cinema@vip.cinepass.vn",
+        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80",
+        points: 2450,
+        tier: "Kim Cương",
+        roadmap: [
+          { rank: "Đồng", level: 1, minPoints: 0, unlocked: true, reward: "Bắp rang ngọt size M", icon: "popcorn" },
+          { rank: "Bạc", level: 2, minPoints: 500, unlocked: true, reward: "Voucher giảm 50.000đ", icon: "ticket" },
+          { rank: "Vàng", level: 3, minPoints: 1200, unlocked: true, reward: "Free vé 2D sinh nhật", icon: "gift" },
+          { rank: "Kim Cương", level: 4, minPoints: 2000, unlocked: true, current: true, reward: "Ghế VIP & Phòng chờ First Class", icon: "crown" },
+          { rank: "Huyền Thoại", level: 5, minPoints: 3500, unlocked: false, reward: "Vé Premiere thảm đỏ trọn đời", icon: "sparkles" }
+        ]
+      },
+      banners: [
+        {
+          id: 1,
+          title: "Dune: Hành Tinh Cát 2",
+          subtitle: "Trải nghiệm IMAX Laser siêu thực đỉnh cao thế giới",
+          tag: "HOT BOM TẤN",
+          image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80",
+          movieId: "m1"
+        },
+        {
+          id: 2,
+          title: "Avatar: Dòng Chảy Của Nước",
+          subtitle: "Khám phá đại dương Pandora huyền ảo 3D",
+          tag: "SIÊU PHẨM",
+          image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80",
+          movieId: "m2"
+        },
+        {
+          id: 3,
+          title: "Oppenheimer",
+          subtitle: "Tác phẩm lịch sử thắng 7 giải Oscar của Nolan",
+          tag: "OSCAR 2024",
+          image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&auto=format&fit=crop&q=80",
+          movieId: "m3"
+        }
+      ],
+      movies: [
+        {
+          id: "m1",
+          title: "Dune: Hành Tinh Cát 2",
+          genre: "Khoa Học Viễn Tưởng, Hành Động",
+          rating: 9.3,
+          duration: "166 phút",
+          age: "T16",
+          format: "IMAX Laser",
+          poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+          description: "Paul Atreides hội tụ cùng Chani và tộc người Fremen để trả thù những kẻ đã hủy hoại gia tộc mình, đối mặt với sự lựa chọn giữa tình yêu và số mệnh vũ trụ.",
+          director: "Denis Villeneuve",
+          cast: "Timothée Chalamet, Zendaya, Rebecca Ferguson",
+          showtimes: ["10:30", "13:45", "16:15", "19:30", "21:45", "23:15"],
+          price: 110000
+        },
+        {
+          id: "m2",
+          title: "Avatar: Dòng Chảy Của Nước",
+          genre: "Phiêu Lưu, Viễn Tưởng",
+          rating: 9.0,
+          duration: "192 phút",
+          age: "T13",
+          format: "3D Atmos",
+          poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+          description: "Lấy bối cảnh hơn một thập kỷ sau các sự kiện của phần phim đầu tiên, câu chuyện theo chân gia đình Sully trong cuộc chiến sinh tồn nơi đại dương kỳ vĩ.",
+          director: "James Cameron",
+          cast: "Sam Worthington, Zoe Saldana, Sigourney Weaver",
+          showtimes: ["09:00", "12:30", "15:40", "18:50", "22:00"],
+          price: 120000
+        },
+        {
+          id: "m3",
+          title: "Oppenheimer",
+          genre: "Chính Kịch, Lịch Sử",
+          rating: 9.1,
+          duration: "180 phút",
+          age: "T18",
+          format: "2D Kỹ Thuật Số",
+          poster: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+          description: "Câu chuyện chân thực và nghẹt thở về nhà vật lý lý thuyết J. Robert Oppenheimer, người đứng đầu Dự án Manhattan tạo ra bom nguyên tử đầu tiên.",
+          director: "Christopher Nolan",
+          cast: "Cillian Murphy, Emily Blunt, Matt Damon, Robert Downey Jr.",
+          showtimes: ["11:15", "14:30", "17:45", "20:50"],
+          price: 105000
+        },
+        {
+          id: "m4",
+          title: "Chiến Binh Báo Đen: Wakanda",
+          genre: "Hành Động, Siêu Anh Hùng",
+          rating: 8.7,
+          duration: "161 phút",
+          age: "T13",
+          format: "4DX",
+          poster: "https://images.unsplash.com/photo-1563089145-599997674d42?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1563089145-599997674d42?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+          description: "Các nhà lãnh đạo của vương quốc Wakanda chiến đấu để bảo vệ quốc gia của họ khỏi các thế lực xâm lược sau cái chết của Vua T'Challa.",
+          director: "Ryan Coogler",
+          cast: "Letitia Wright, Lupita Nyong'o, Danai Gurira",
+          showtimes: ["10:00", "13:20", "16:40", "19:50"],
+          price: 95000
+        },
+        {
+          id: "m5",
+          title: "Cyberpunk: Vùng Đất Tương Lai",
+          genre: "Hoạt Hình, Viễn Tưởng",
+          rating: 8.9,
+          duration: "115 phút",
+          age: "T16",
+          format: "2D Kỹ Thuật Số",
+          poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+          description: "Cuộc phiêu lưu nghẹt thở giữa các neon rực rỡ và những âm mưu tăm tối ở thành phố ngầm tương lai Night City.",
+          director: "Hiroyuki Imaishi",
+          cast: "KENN, Aoi Yuuki, Hiroki Touchi",
+          showtimes: ["14:00", "17:15", "20:00", "22:30"],
+          price: 90000
+        },
+        {
+          id: "m6",
+          title: "Bí Mật Rừng Sâu (Dark Forest)",
+          genre: "Kinh Dị, Giật Gân",
+          rating: 8.2,
+          duration: "108 phút",
+          age: "T18",
+          format: "2D Kỹ Thuật Số",
+          poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+          description: "Nhóm bạn trẻ lạc vào vùng rừng cấm với những lời nguyền cổ xưa không thể giải thích và những sinh vật bóng đêm khát máu.",
+          director: "David F. Sandberg",
+          cast: "Teresa Palmer, Gabriel Bateman, Alexander DiPersia",
+          showtimes: ["18:00", "20:15", "22:45"],
+          price: 85000
+        },
+        {
+          id: "m7",
+          title: "Fast & Furious: Tốc Độ Đỉnh Cao",
+          genre: "Hành Động, Tốc Độ",
+          rating: 8.5,
+          duration: "142 phút",
+          age: "T16",
+          format: "4DX",
+          poster: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+          description: "Những pha rượt đuổi nghẹt thở với dàn siêu xe triệu đô trên các cung đường hiểm trở khắp châu Âu.",
+          director: "Justin Lin",
+          cast: "Vin Diesel, Michelle Rodriguez, Tyrese Gibson",
+          showtimes: ["11:30", "15:00", "18:20", "21:30"],
+          price: 100000
+        },
+        {
+          id: "m8",
+          title: "Vùng Đất Linh Hồn (Spirited Dreams)",
+          genre: "Hoạt Hình, Gia Đình",
+          rating: 9.4,
+          duration: "125 phút",
+          age: "P",
+          format: "2D Kỹ Thuật Số",
+          poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&auto=format&fit=crop&q=80",
+          backdrop: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&auto=format&fit=crop&q=80",
+          videoTrailer: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+          description: "Hành trình lạc vào thế giới thần bí đầy sắc màu và xúc động của cô bé Chihiro dũng cảm.",
+          director: "Hayao Miyazaki",
+          cast: "Rumi Hiiragi, Miyu Irino, Mari Natsuki",
+          showtimes: ["09:30", "13:00", "16:30", "19:45"],
+          price: 95000
+        }
+      ],
+      cinemas: [
+        {
+          id: "c1",
+          name: "CGV Vincom Landmark 81",
+          brand: "CGV",
+          district: "Bình Thạnh",
+          address: "Tầng B1, TTTM Landmark 81, P.22, Bình Thạnh, TP.HCM",
+          image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&auto=format&fit=crop&q=80",
+          formats: ["IMAX Laser", "4DX", "Gold Class", "ScreenX"],
+          distanceNum: 1.2,
+          distance: "1.2 km"
+        },
+        {
+          id: "c2",
+          name: "BHD Star Cineplex Bitexco",
+          brand: "BHD",
+          district: "Quận 1",
+          address: "Tầng 3 & 4, Bitexco Financial Tower, Quận 1, TP.HCM",
+          image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&auto=format&fit=crop&q=80",
+          formats: ["2D", "3D Dolby Atmos", "First Class"],
+          distanceNum: 2.8,
+          distance: "2.8 km"
+        },
+        {
+          id: "c3",
+          name: "CGV Crescent Mall",
+          brand: "CGV",
+          district: "Quận 7",
+          address: "Tầng 5, TTTM Crescent Mall, Nguyễn Văn Linh, Quận 7, TP.HCM",
+          image: "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=600&auto=format&fit=crop&q=80",
+          formats: ["IMAX Laser", "Gold Class"],
+          distanceNum: 6.5,
+          distance: "6.5 km"
+        },
+        {
+          id: "c4",
+          name: "Galaxy Cinema Nguyễn Du",
+          brand: "Galaxy",
+          district: "Quận 1",
+          address: "116 Nguyễn Du, Quận 1, TP.HCM",
+          image: "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=600&auto=format&fit=crop&q=80",
+          formats: ["2D", "Dolby 7.1", "Ghế Đôi Cặp Đôi"],
+          distanceNum: 3.2,
+          distance: "3.2 km"
+        },
+        {
+          id: "c5",
+          name: "Lotte Cinema Cantavil",
+          brand: "Lotte",
+          district: "Thủ Đức",
+          address: "Tầng 7, Cantavil Premier, An Phú, TP. Thủ Đức",
+          image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&auto=format&fit=crop&q=80",
+          formats: ["Superplex", "Prestige Room"],
+          distanceNum: 4.8,
+          distance: "4.8 km"
+        },
+        {
+          id: "c6",
+          name: "CGV Vạn Hạnh Mall",
+          brand: "CGV",
+          district: "Quận 10",
+          address: "Tầng 6, Vạn Hạnh Mall, Sư Vạn Hạnh, Quận 10, TP.HCM",
+          image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&auto=format&fit=crop&q=80",
+          formats: ["IMAX", "L'amour", "ScreenX"],
+          distanceNum: 4.2,
+          distance: "4.2 km"
+        },
+        {
+          id: "c7",
+          name: "Galaxy Cinema Tân Bình",
+          brand: "Galaxy",
+          district: "Tân Bình",
+          address: "246 Nguyễn Hồng Đào, P.14, Tân Bình, TP.HCM",
+          image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&auto=format&fit=crop&q=80",
+          formats: ["2D", "Dolby Atmos"],
+          distanceNum: 5.4,
+          distance: "5.4 km"
+        },
+        {
+          id: "c8",
+          name: "BHD Star Cineplex Thảo Điền",
+          brand: "BHD",
+          district: "Thủ Đức",
+          address: "Tầng 5, Vincom Mega Mall Thảo Điền, TP. Thủ Đức",
+          image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&auto=format&fit=crop&q=80",
+          formats: ["2D", "First Class", "Dolby 7.1"],
+          distanceNum: 3.9,
+          distance: "3.9 km"
+        }
+      ],
+      combos: [
+        {
+          id: "f1",
+          name: "Combo Solo Phô Mai",
+          desc: "1 Bắp ngọt / phô mai lớn + 1 Nước ngọt có ga 32oz",
+          price: 79000,
+          image: "https://images.unsplash.com/photo-1585647347384-2593bc35786b?w=400&auto=format&fit=crop&q=80"
+        },
+        {
+          id: "f2",
+          name: "Combo Sweet Couple",
+          desc: "1 Bắp khổng lồ mix 2 vị (Caramel/Phô mai) + 2 Nước ngọt",
+          price: 119000,
+          image: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=400&auto=format&fit=crop&q=80"
+        },
+        {
+          id: "f3",
+          name: "Party Family Snack Pack",
+          desc: "2 Bắp phô mai + 3 Nước ngọt + 1 Khoai tây lắc + 1 Xúc xích Đức",
+          price: 189000,
+          image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&auto=format&fit=crop&q=80"
+        },
+        {
+          id: "f4",
+          name: "Ly Nhân Vật Giới Hạn Dune 2",
+          desc: "1 Bình nước topper nhân vật Fremen độc quyền",
+          price: 149000,
+          image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80"
+        },
+        {
+          id: "f5",
+          name: "Combo Nachos Xốt Phô Mai Cay",
+          desc: "1 Khay bánh bắp giòn Nachos Mexico + 1 Xốt phô mai cay ấm + 1 Coca lớn",
+          price: 99000,
+          image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&auto=format&fit=crop&q=80"
+        }
+      ],
+      userTickets: [
+        {
+          id: "TKT-982421",
+          movieTitle: "Dune: Hành Tinh Cát 2",
+          cinema: "CGV Vincom Landmark 81",
+          hall: "Phòng chiếu 05 - IMAX Laser",
+          showDate: "Hôm nay, 19/10/2026",
+          showTime: "19:30",
+          seats: ["G12", "G13"],
+          total: 298000,
+          qrCode: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=CINEPASS-TKT-982421-VALID",
+          status: "ĐÃ XÁC NHẬN",
+          poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80"
+        }
+      ]
+    };
+
+    /* ============================================================
+       APP STATE WITH EXTENSIVE FILTERS
+    ============================================================ */
+    const state = {
+      currentTab: 'home',
+      activeFilter: 'all',
+      movieFormatFilter: 'all', // all, imax, 4dx, 3d, 2d
+      searchQuery: '',
+      selectedMovie: null,
+      cinemaFilter: {
+        brand: 'all',       // all, CGV, BHD, Galaxy, Lotte
+        district: 'all',    // all, Quận 1, Bình Thạnh, Thủ Đức, Quận 7, Tân Bình, Quận 10
+        sort: 'distance',   // distance, name
+        onlyNearby: false
+      },
+      booking: {
+        movie: null,
+        cinema: MOCK_DATA.cinemas[0],
+        date: "Hôm nay, 19/10",
+        time: "19:30",
+        format: "IMAX Laser 2D",
+        seats: ["F07", "F08"],
+        comboQuantities: { f1: 0, f2: 1, f3: 0, f4: 0, f5: 0 }
+      }
+    };
+
+    /* ============================================================
+       HELPER FUNCTIONS
+    ============================================================ */
+    function formatCurrency(v) {
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-msg');
+      text.innerText = msg;
+      toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function updateHeaderAuth() {
+      const container = document.getElementById('auth-header-btn');
+      if (MOCK_DATA.user.isLoggedIn) {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-full py-1 px-2.5 cursor-pointer transition-all hover:scale-105" onclick="quickLogout()">
+            <img src="${MOCK_DATA.user.avatar}" class="w-6 h-6 rounded-full object-cover ring-1 ring-rose-500" alt="avatar"/>
+            <span class="text-xs font-semibold text-slate-200">Đăng xuất</span>
+            <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="navigate('login')" class="flex items-center gap-1.5 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-bold py-1.5 px-3.5 rounded-full shadow-lg shadow-rose-600/30 transition-all hover:scale-105">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+            <span>Đăng nhập</span>
+          </button>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function quickLogout() {
+      MOCK_DATA.user.isLoggedIn = false;
+      showToast("Đã đăng xuất tài khoản");
+      updateHeaderAuth();
+      if (state.currentTab === 'profile') renderProfileScreen();
+    }
+
+    function updateTicketBadge() {
+      const badge = document.getElementById('ticket-badge');
+      if (MOCK_DATA.userTickets.length > 0) {
+        badge.innerText = MOCK_DATA.userTickets.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function navigate(tab, param = null) {
+      state.currentTab = tab;
+      
+      const topHeader = document.getElementById('top-header');
+      const bottomNav = document.getElementById('bottom-nav');
+      
+      if (tab === 'login') {
+        topHeader.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+      } else {
+        topHeader.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-rose-500', 'font-bold');
+        btn.classList.add('text-slate-400', 'font-medium');
+      });
+      const activeNav = document.getElementById(`nav-${tab}`);
+      if (activeNav) {
+        activeNav.classList.add('text-rose-500', 'font-bold');
+        activeNav.classList.remove('text-slate-400', 'font-medium');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tab === 'home') renderHomeScreen();
+      else if (tab === 'cinemas') renderCinemasScreen();
+      else if (tab === 'tickets') renderTicketsScreen();
+      else if (tab === 'profile') renderProfileScreen();
+      else if (tab === 'login') renderLoginScreen();
+      else if (tab === 'detail') renderMovieDetail(param);
+      else if (tab === 'booking-seats') renderSeatBooking(param);
+      else if (tab === 'booking-food') renderFoodOrderStep();
+      else if (tab === 'booking-checkout') renderCheckout();
+
+      lucide.createIcons();
+    }
+
+    /* ============================================================
+       FEATURE: DEDICATED LOGIN SCREEN (1-TAP LOGIN)
+    ============================================================ */
+    function renderLoginScreen() {
+      const content = document.getElementById('content');
+      content.innerHTML = `
+        <div class="min-h-screen flex flex-col justify-between p-6 notch-padding-top bg-gradient-to-b from-[#0e1424] via-[#080c16] to-[#05070d] relative overflow-hidden">
+          
+          <div class="absolute -top-20 -left-20 w-72 h-72 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-20 -right-20 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between z-10">
+            <button onclick="navigate('home')" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-700/80 flex items-center justify-center text-slate-300 hover:text-white">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <span class="text-xs font-semibold text-slate-400">Bỏ qua đăng nhập</span>
+          </div>
+
+          <div class="my-auto py-6 flex flex-col items-center text-center z-10">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-600 via-red-600 to-amber-500 flex items-center justify-center shadow-2xl shadow-rose-600/40 mb-4 cinema-glow">
+              <i data-lucide="clapperboard" class="w-8 h-8 text-white"></i>
+            </div>
+            
+            <h1 class="font-cinema font-extrabold text-2xl text-white tracking-wide">CINEPASS VIP</h1>
+            <p class="text-xs text-slate-400 max-w-xs mt-1.5 leading-relaxed">
+              Trải nghiệm đặt vé phim chuẩn quốc tế, nhận ưu đãi bắp nước và tích điểm thành viên hạng Kim Cương.
+            </p>
+
+            <div class="w-full mt-8 flex flex-col gap-3">
+              <button onclick="performQuickLogin()" class="w-full bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 hover:opacity-95 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xl shadow-rose-600/40 flex items-center justify-center gap-2 transition-all active:scale-95 cinema-glow">
+                <i data-lucide="zap" class="w-4 h-4 fill-white text-white"></i>
+                <span>Bấm Đăng Nhập Ngay (1-Chạm)</span>
+              </button>
+
+              <button onclick="performQuickLogin()" class="w-full bg-[#111728] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2.5 transition-all">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80" class="w-5 h-5 rounded-full object-cover ring-1 ring-rose-500" alt="avatar"/>
+                <span>Tiếp tục với tài khoản Hoàng Long (VIP)</span>
+              </button>
+            </div>
+
+            <div class="w-full mt-6 pt-5 border-t border-slate-800/80 text-left">
+              <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Hoặc đăng nhập với tài khoản</div>
+              <input type="text" placeholder="Số điện thoại hoặc Email" value="long.cinema@vip.cinepass.vn" class="w-full bg-[#0d1222] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 mb-2 focus:outline-none"/>
+              <input type="password" placeholder="Mật khẩu" value="••••••••••••" class="w-full bg-[#0d1222] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 focus:outline-none"/>
+              <p class="text-[10px] text-slate-500 mt-1.5 italic">* Không cần gõ gì cả, chỉ việc bấm nút đăng nhập ở trên là vào ngay!</p>
+            </div>
+          </div>
+
+          <div class="text-center text-[10px] text-slate-500 pb-2 z-10">
+            Bằng việc đăng nhập, bạn đồng ý với Điều khoản rạp phim CinePass.
+          </div>
+
+        </div>
+      `;
+    }
+
+    function performQuickLogin() {
+      MOCK_DATA.user.isLoggedIn = true;
+      updateHeaderAuth();
+      showToast("🎉 Đăng nhập thành công! Chào mừng Hoàng Long trở lại");
+      navigate('home');
+    }
+
+    /* ============================================================
+       FEATURE 1: AI AGENT CHAT RECOMMENDATION WITH WIDGET
+    ============================================================ */
+    function toggleAiDrawer(show) {
+      const modal = document.getElementById('ai-modal');
+      const box = document.getElementById('ai-modal-box');
+      if (show) {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modal.classList.add('opacity-100');
+        box.classList.remove('translate-y-full');
+        box.classList.add('translate-y-0');
+      } else {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        modal.classList.remove('opacity-100');
+        box.classList.add('translate-y-full');
+        box.classList.remove('translate-y-0');
+      }
+      lucide.createIcons();
+    }
+
+    function sendQuickPrompt(promptText) {
+      const input = document.getElementById('ai-user-input');
+      input.value = promptText;
+      handleAiSend();
+    }
+
+    function handleAiSend() {
+      const input = document.getElementById('ai-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const history = document.getElementById('ai-chat-history');
+
+      const userBubble = document.createElement('div');
+      userBubble.className = "flex justify-end";
+      userBubble.innerHTML = `
+        <div class="bg-rose-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[85%] text-xs shadow-md leading-relaxed">
+          ${text}
+        </div>
+      `;
+      history.appendChild(userBubble);
+      input.value = '';
+      history.scrollTop = history.scrollHeight;
+
+      const typing = document.createElement('div');
+      typing.id = "ai-typing";
+      typing.className = "flex items-center gap-2 text-slate-400 text-xs";
+      typing.innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="bot" class="w-3.5 h-3.5 animate-spin"></i>
+        </div>
+        <span>CineBot đang quét suất chiếu rạp tốt nhất...</span>
+      `;
+      history.appendChild(typing);
+      history.scrollTop = history.scrollHeight;
+      lucide.createIcons();
+
+      setTimeout(() => {
+        const typingEl = document.getElementById('ai-typing');
+        if (typingEl) typingEl.remove();
+
+        const pickMovie = MOCK_DATA.movies[0];
+        const responseWidget = document.createElement('div');
+        responseWidget.className = "flex items-start gap-2";
+        responseWidget.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-rose-500 to-indigo-500 text-white flex items-center justify-center shrink-0 text-xs">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          </div>
+          <div class="bg-[#121829] border border-rose-500/40 p-3.5 rounded-2xl rounded-tl-none max-w-[90%] text-xs text-slate-200 shadow-xl flex flex-col gap-2.5">
+            <p class="leading-relaxed">
+              Dựa trên sở thích của bạn, mình gợi ý ngay siêu phẩm bom tấn <strong class="text-rose-400 font-bold font-cinema">${pickMovie.title}</strong>! Phim đạt điểm số kỷ lục ⭐ <strong>${pickMovie.rating}/10</strong> với kỹ xảo hoành tráng đỉnh cao tại phòng chiếu IMAX CGV hôm nay.
+            </p>
+
+            <div class="bg-[#090d18] border border-slate-700/80 rounded-xl overflow-hidden p-2.5 flex gap-2.5 shadow-inner">
+              <img src="${pickMovie.poster}" class="w-16 h-22 rounded-lg object-cover shadow" alt="Poster"/>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded">${pickMovie.age}</span>
+                    <span class="text-[10px] text-amber-400 font-bold flex items-center gap-0.5">⭐ ${pickMovie.rating}</span>
+                  </div>
+                  <h4 class="font-bold text-white text-xs mt-1 line-clamp-1 font-cinema">${pickMovie.title}</h4>
+                  <p class="text-[10px] text-slate-400 line-clamp-1">${pickMovie.genre}</p>
+                </div>
+                <div class="flex items-center justify-between mt-2 pt-1 border-t border-slate-800">
+                  <span class="text-[10px] text-emerald-400 font-semibold">Suất 19:30 IMAX</span>
+                  <button onclick="aiBookMovie('${pickMovie.id}')" class="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-[10px] px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-md shadow-rose-600/30">
+                    <i data-lucide="zap" class="w-3 h-3"></i> Đặt Ngay
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-[10px] text-amber-300 flex items-center gap-2">
+              <i data-lucide="popcorn" class="w-4 h-4 text-amber-400 shrink-0"></i>
+              <span>CineBot đã chọn kèm <strong>1 Combo Sweet Couple</strong> (Bắp rang + 2 Nước) cho bạn rồi nhé!</span>
+            </div>
+          </div>
+        `;
+        history.appendChild(responseWidget);
+        history.scrollTop = history.scrollHeight;
+        lucide.createIcons();
+      }, 700);
+    }
+
+    function aiBookMovie(movieId) {
+      toggleAiDrawer(false);
+      openMovieDetail(movieId);
+      autoSelectComboForUser();
+      showToast("CineBot đã mở phim & chọn sẵn bắp nước giúp bạn!");
+    }
+
+    /* ============================================================
+       FEATURE 2: AUTO SELECT / SWAP FOOD COMBO
+    ============================================================ */
+    function autoSelectComboForUser() {
+      state.booking.comboQuantities = {
+        f1: 0,
+        f2: 1,
+        f3: 0,
+        f4: 0,
+        f5: 0
+      };
+      showToast("Đã tự động chọn Combo Sweet Couple (Bắp + 2 Nước) giúp bạn!");
+      if (state.currentTab === 'booking-seats') renderSeatBooking();
+      else if (state.currentTab === 'booking-food') renderFoodOrderStep();
+      lucide.createIcons();
+    }
+
+    function switchComboAutomatically() {
+      if (state.booking.comboQuantities.f2 > 0) {
+        state.booking.comboQuantities = { f1: 1, f2: 0, f3: 0, f4: 1, f5: 0 };
+        showToast("Đã đổi sang Combo Solo Phô Mai + Bình Ly Topper Fremen!");
+      } else {
+        state.booking.comboQuantities = { f1: 0, f2: 1, f3: 0, f4: 0, f5: 1 };
+        showToast("Đã đổi sang Combo Sweet Couple + Nachos Xốt Phô Mai!");
+      }
+      if (state.currentTab === 'booking-food') renderFoodOrderStep();
+      else if (state.currentTab === 'booking-seats') renderSeatBooking();
+      lucide.createIcons();
+    }
+
+    /* ============================================================
+       FEATURE 3: FAKE QR SCANNER GATE CHECK-IN
+    ============================================================ */
+    function openQrScannerModal() {
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100');
+      lucide.createIcons();
+    }
+
+    function closeQrScannerModal() {
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100');
+    }
+
+    function triggerSimulatedScanSuccess() {
+      closeQrScannerModal();
+      showToast("🎉 QUÉT MÃ THÀNH CÔNG! Cổng soát vé đã mở. Chúc bạn xem phim vui vẻ!");
+      
+      if (MOCK_DATA.userTickets.length > 0) {
+        MOCK_DATA.userTickets[0].status = "ĐÃ CHECK-IN VÀO RẠP";
+      }
+      setTimeout(() => {
+        navigate('tickets');
+      }, 600);
+    }
+
+    /* ============================================================
+       SCREENS: 1. HOME SCREEN (BEAUTIFUL FIT FONTS & EXTENDED FILTERS)
+    ============================================================ */
+    function renderHomeScreen() {
+      const filteredMovies = MOCK_DATA.movies.filter(m => {
+        const matchesQuery = m.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || 
+                             m.genre.toLowerCase().includes(state.searchQuery.toLowerCase());
+        
+        // Category filter
+        let matchesCat = true;
+        if (state.activeFilter === 'hot') matchesCat = m.rating >= 9.0;
+        else if (state.activeFilter === 'action') matchesCat = (m.genre.includes('Hành Động') || m.genre.includes('Viễn Tưởng'));
+        else if (state.activeFilter === 'family') matchesCat = (m.genre.includes('Hoạt Hình') || m.genre.includes('Gia Đình'));
+        
+        // Format filter
+        let matchesFormat = true;
+        if (state.movieFormatFilter !== 'all') {
+          matchesFormat = m.format.toLowerCase().includes(state.movieFormatFilter.toLowerCase());
+        }
+
+        return matchesQuery && matchesCat && matchesFormat;
+      });
+
+      const content = document.getElementById('content');
+      content.innerHTML = `
+        <!-- Search bar -->
+        <div class="px-4 pt-3 pb-2">
+          <div class="relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5"></i>
+            <input 
+              type="text" 
+              placeholder="Tìm phim bom tấn, rạp chiếu, thể loại..." 
+              value="${state.searchQuery}"
+              oninput="handleSearch(this.value)"
+              class="w-full bg-[#111728] border border-slate-700/60 rounded-xl py-2 pl-10 pr-4 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-rose-500 transition-colors shadow-inner"
+            />
+            ${state.searchQuery ? `
+              <button onclick="handleSearch(''); renderHomeScreen();" class="absolute right-3 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Hero Billboard Banner -->
+        <div class="px-4 py-2">
+          <div class="relative w-full h-52 rounded-2xl overflow-hidden shadow-2xl border border-slate-700/60 group cursor-pointer" onclick="openMovieDetail('m1')">
+            <img src="${MOCK_DATA.banners[0].image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Hero Banner"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#080c16] via-[#080c16]/50 to-transparent flex flex-col justify-end p-4">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="inline-block bg-gradient-to-r from-rose-600 to-red-600 text-white text-[9px] font-extrabold px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider">${MOCK_DATA.banners[0].tag}</span>
+                <span class="text-[10px] text-amber-400 font-bold flex items-center gap-1 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-md border border-amber-500/30">
+                  <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> 9.3 IMDb
+                </span>
+              </div>
+              <h2 class="font-cinema font-extrabold text-lg text-white tracking-wide drop-shadow-lg leading-snug">${MOCK_DATA.banners[0].title}</h2>
+              <p class="text-xs text-slate-300 font-normal line-clamp-1 mt-0.5">${MOCK_DATA.banners[0].subtitle}</p>
+              
+              <div class="flex items-center gap-2.5 mt-3">
+                <button class="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-rose-600/40 transition-transform active:scale-95">
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> Xem Trailer & Đặt Vé
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Assistant Banner Quick Trigger -->
+        <div class="px-4 py-1">
+          <div onclick="toggleAiDrawer(true)" class="bg-gradient-to-r from-purple-900/40 via-rose-900/30 to-indigo-900/40 border border-purple-500/40 rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-purple-400 transition-all shadow-md group">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-500 to-rose-500 flex items-center justify-center text-white shadow group-hover:scale-105 transition-transform">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span class="font-cinema font-bold">Trợ Lý CineBot AI</span>
+                  <span class="text-[9px] bg-rose-500/20 text-rose-300 px-1.5 py-0.2 rounded font-bold">Mới</span>
+                </div>
+                <p class="text-[10px] text-slate-300">Không biết xem gì? Chạm để AI gợi ý theo cảm xúc & tự chọn bắp</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-purple-300 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex items-center gap-2 px-4 pt-2 overflow-x-auto no-scrollbar">
+          <button onclick="setFilter('all')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.activeFilter === 'all' ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/30 scale-105' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'}">🔥 Đang Chiếu</button>
+          <button onclick="setFilter('hot')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.activeFilter === 'hot' ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/30 scale-105' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'}">⭐ Đánh Giá Cao</button>
+          <button onclick="setFilter('action')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.activeFilter === 'action' ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/30 scale-105' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'}">🚀 Hành Động</button>
+          <button onclick="setFilter('family')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.activeFilter === 'family' ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/30 scale-105' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'}">🍿 Hoạt Hình / Gia Đình</button>
+        </div>
+
+        <!-- Format Secondary Filters (IMAX, 4DX, 3D, 2D) -->
+        <div class="flex items-center gap-1.5 px-4 py-2 overflow-x-auto no-scrollbar">
+          <span class="text-[10px] text-slate-400 font-medium mr-1 flex items-center gap-0.5"><i data-lucide="sliders-horizontal" class="w-3 h-3"></i> Định dạng:</span>
+          <button onclick="setMovieFormatFilter('all')" class="text-[10px] font-bold px-2 py-0.5 rounded-md transition-all ${state.movieFormatFilter === 'all' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">Tất cả</button>
+          <button onclick="setMovieFormatFilter('imax')" class="text-[10px] font-bold px-2 py-0.5 rounded-md transition-all ${state.movieFormatFilter === 'imax' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">IMAX</button>
+          <button onclick="setMovieFormatFilter('4dx')" class="text-[10px] font-bold px-2 py-0.5 rounded-md transition-all ${state.movieFormatFilter === '4dx' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">4DX</button>
+          <button onclick="setMovieFormatFilter('3d')" class="text-[10px] font-bold px-2 py-0.5 rounded-md transition-all ${state.movieFormatFilter === '3d' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">3D</button>
+          <button onclick="setMovieFormatFilter('2d')" class="text-[10px] font-bold px-2 py-0.5 rounded-md transition-all ${state.movieFormatFilter === '2d' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' : 'bg-slate-900 text-slate-400 border border-slate-800'}">2D</button>
+        </div>
+
+        <!-- Movie List Cards -->
+        <div class="px-4 py-2">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-cinema text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Danh Sách Phim (${filteredMovies.length})
+            </h3>
+            <span class="text-[11px] text-slate-400">Toàn quốc</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            ${filteredMovies.map(movie => `
+              <div class="bg-[#0f1526] rounded-2xl overflow-hidden border border-slate-800/80 shadow-lg flex flex-col group hover:border-rose-500/50 transition-all cursor-pointer cinema-card-glow" onclick="openMovieDetail('${movie.id}')">
+                <div class="relative h-56 w-full overflow-hidden bg-slate-950">
+                  <img src="${movie.poster}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${movie.title}" loading="lazy"/>
+                  
+                  <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                      <i data-lucide="play" class="w-4 h-4 fill-white ml-0.5"></i>
+                    </div>
+                  </div>
+
+                  <div class="absolute top-2 left-2 flex gap-1">
+                    <span class="bg-black/70 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-bold text-white border border-white/20">${movie.age}</span>
+                    <span class="bg-rose-600/90 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white uppercase tracking-wider">${movie.format}</span>
+                  </div>
+
+                  <div class="absolute top-2 right-2 bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded text-[10px] font-extrabold flex items-center gap-0.5 shadow">
+                    <i data-lucide="star" class="w-3 h-3 fill-slate-950"></i> ${movie.rating}
+                  </div>
+                  <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center text-[10px] text-white/90 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md">
+                    <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-rose-400"></i> ${movie.duration}</span>
+                  </div>
+                </div>
+
+                <div class="p-3 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h4 class="font-cinema font-bold text-xs text-white line-clamp-1 group-hover:text-rose-400 transition-colors">${movie.title}</h4>
+                    <p class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">${movie.genre}</p>
+                  </div>
+
+                  <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-800">
+                    <span class="text-xs font-bold text-rose-400">${formatCurrency(movie.price)}</span>
+                    <button class="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md shadow-rose-600/30">
+                      Mua vé
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Cinema promo voucher banner -->
+        <div class="p-4">
+          <div class="bg-gradient-to-r from-amber-500/20 to-rose-600/20 border border-amber-500/30 rounded-2xl p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                <i data-lucide="gift" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-amber-300 font-cinema">VOUCHER GIẢM 30.000Đ</h5>
+                <p class="text-[10px] text-slate-400">Áp dụng cho mọi suất chiếu hôm nay</p>
+              </div>
+            </div>
+            <button onclick="claimVoucher()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-3.5 py-1.5 rounded-lg shadow transition-all active:scale-95">
+              Nhận mã
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderHomeScreen();
+      lucide.createIcons();
+    }
+
+    function setFilter(filter) {
+      state.activeFilter = filter;
+      renderHomeScreen();
+      lucide.createIcons();
+    }
+
+    function setMovieFormatFilter(fmt) {
+      state.movieFormatFilter = fmt;
+      renderHomeScreen();
+      lucide.createIcons();
+    }
+
+    function claimVoucher() {
+      showToast("Đã lưu mã giảm 30.000đ vào ví voucher của bạn!");
+    }
+
+    /* ============================================================
+       SCREENS: 2. MOVIE DETAIL WITH GUARANTEED AUTOPLAY VIDEO
+    ============================================================ */
+    function openMovieDetail(movieId) {
+      const movie = MOCK_DATA.movies.find(m => m.id === movieId);
+      if (movie) {
+        state.selectedMovie = movie;
+        state.booking.movie = movie;
+        navigate('detail', movie);
+      }
+    }
+
+    function renderMovieDetail(movie) {
+      if (!movie) movie = state.selectedMovie || MOCK_DATA.movies[0];
+
+      const content = document.getElementById('content');
+      content.innerHTML = `
+        <div class="relative w-full h-80 bg-black overflow-hidden group">
+          
+          <video 
+            id="trailer-player"
+            src="${movie.videoTrailer}" 
+            poster="${movie.backdrop}" 
+            autoplay 
+            muted 
+            loop 
+            playsinline 
+            class="w-full h-full object-cover opacity-90 transition-opacity duration-700"
+          ></video>
+
+          <div class="absolute inset-0 bg-gradient-to-t from-[#080c16] via-[#080c16]/40 to-black/60 pointer-events-none"></div>
+          
+          <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-20">
+            <button onclick="navigate('home')" class="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white border border-white/20 hover:bg-black/80 transition-all">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="flex items-center gap-2">
+              <button onclick="toggleTrailerAudio()" id="trailer-mute-btn" class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md flex items-center gap-1.5 text-white border border-white/20 text-[10px] font-bold">
+                <i data-lucide="volume-x" class="w-3.5 h-3.5 text-rose-400"></i> Bật âm thanh
+              </button>
+              <button onclick="showToast('Đã lưu vào danh sách yêu thích')" class="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white border border-white/20">
+                <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="absolute top-16 left-4 z-20 flex items-center gap-1.5 bg-rose-600/90 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span>Trailer Đang Chiếu</span>
+          </div>
+
+          <div class="absolute bottom-3 left-4 right-4 flex gap-3.5 items-end z-20">
+            <img src="${movie.poster}" class="w-24 h-36 rounded-xl object-cover shadow-2xl border-2 border-slate-700/80 -mb-6 z-10 cinema-glow" alt="Poster"/>
+            <div class="flex-1 pb-1">
+              <span class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">${movie.age}</span>
+              <h1 class="font-cinema font-extrabold text-base text-white mt-1 leading-snug drop-shadow-md">${movie.title}</h1>
+              <div class="flex items-center gap-2 text-xs text-slate-300 mt-1">
+                <span class="flex items-center gap-1 text-amber-400 font-bold"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> ${movie.rating}</span>
+                <span>•</span>
+                <span>${movie.duration}</span>
+                <span>•</span>
+                <span class="text-rose-400 font-semibold">${movie.format}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-8 px-4 flex flex-col gap-4">
+          <div class="flex gap-2 flex-wrap">
+            ${movie.genre.split(',').map(g => `
+              <span class="bg-slate-900 text-slate-300 border border-slate-700/60 text-[10px] font-medium px-2.5 py-1 rounded-full">${g.trim()}</span>
+            `).join('')}
+          </div>
+
+          <div>
+            <h3 class="font-cinema font-bold text-xs text-white uppercase tracking-wider mb-1">Nội dung tác phẩm</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${movie.description}</p>
+          </div>
+
+          <div class="bg-[#0f1526] p-3.5 rounded-2xl border border-slate-800 text-xs shadow-inner">
+            <div class="mb-1.5"><span class="text-slate-400">Đạo diễn:</span> <span class="text-white font-bold ml-1">${movie.director}</span></div>
+            <div><span class="text-slate-400">Diễn viên chính:</span> <span class="text-white font-medium ml-1">${movie.cast}</span></div>
+          </div>
+
+          <!-- Date Selection -->
+          <div>
+            <h3 class="font-cinema font-bold text-xs text-white uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-rose-500"></i> Chọn Ngày Chiếu
+            </h3>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white px-3.5 py-2 rounded-xl text-center min-w-[70px] cursor-pointer shadow-lg shadow-rose-600/30">
+                <div class="text-[10px] uppercase font-semibold">T2</div>
+                <div class="text-sm font-bold font-cinema">19/10</div>
+                <div class="text-[9px] opacity-80">Hôm nay</div>
+              </div>
+              <div class="bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 px-3.5 py-2 rounded-xl text-center min-w-[70px] cursor-pointer" onclick="showToast('Đã chọn ngày 20/10')">
+                <div class="text-[10px] uppercase">T3</div>
+                <div class="text-sm font-bold font-cinema">20/10</div>
+                <div class="text-[9px] text-slate-400">Mai</div>
+              </div>
+              <div class="bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 px-3.5 py-2 rounded-xl text-center min-w-[70px] cursor-pointer" onclick="showToast('Đã chọn ngày 21/10')">
+                <div class="text-[10px] uppercase">T4</div>
+                <div class="text-sm font-bold font-cinema">21/10</div>
+                <div class="text-[9px] text-slate-400">Thứ 4</div>
+              </div>
+              <div class="bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 px-3.5 py-2 rounded-xl text-center min-w-[70px] cursor-pointer" onclick="showToast('Đã chọn ngày 22/10')">
+                <div class="text-[10px] uppercase">T5</div>
+                <div class="text-sm font-bold font-cinema">22/10</div>
+                <div class="text-[9px] text-slate-400">Thứ 5</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Showtimes -->
+          <div>
+            <h3 class="font-cinema font-bold text-xs text-white uppercase tracking-wider mb-2 flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-rose-500"></i> Suất Chiếu Hôm Nay</span>
+              <span class="text-[10px] text-rose-400 font-semibold">${movie.format}</span>
+            </h3>
+            <div class="grid grid-cols-3 gap-2">
+              ${movie.showtimes.map((st, idx) => `
+                <button onclick="startBooking('${st}')" class="py-2.5 px-3 rounded-xl border border-slate-800 bg-[#0f1526] hover:border-rose-500 hover:bg-rose-500/10 text-center transition-all ${idx === 3 ? 'border-rose-500 bg-rose-500/20 text-white font-bold ring-1 ring-rose-500' : 'text-slate-200'}">
+                  <div class="text-sm font-bold font-cinema">${st}</div>
+                  <div class="text-[10px] text-slate-400">${formatCurrency(movie.price)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="pt-2 pb-6">
+            <button onclick="startBooking('19:30')" class="w-full bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-rose-600/40 flex items-center justify-center gap-2 text-sm transition-transform active:scale-95 font-cinema tracking-wide">
+              <i data-lucide="armchair" class="w-4 h-4"></i> Tiếp Tục Chọn Ghế (19:30)
+            </button>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const vid = document.getElementById('trailer-player');
+        if (vid) {
+          vid.play().catch(e => console.log('Autoplay muted trigger:', e));
+        }
+      }, 100);
+    }
+
+    function toggleTrailerAudio() {
+      const vid = document.getElementById('trailer-player');
+      const btn = document.getElementById('trailer-mute-btn');
+      if (vid) {
+        vid.muted = !vid.muted;
+        if (vid.muted) {
+          btn.innerHTML = `<i data-lucide="volume-x" class="w-3.5 h-3.5 text-rose-400"></i> Bật âm thanh`;
+        } else {
+          btn.innerHTML = `<i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i> Tắt âm thanh`;
+        }
+        lucide.createIcons();
+      }
+    }
+
+    function startBooking(time) {
+      state.booking.time = time;
+      navigate('booking-seats');
+    }
+
+    /* ============================================================
+       SCREENS: 3. SEAT SELECTION
+    ============================================================ */
+    function renderSeatBooking() {
+      const movie = state.booking.movie || MOCK_DATA.movies[0];
+      const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const cols = [1, 2, 3, 4, 5, 6, 7, 8];
+      const reserved = ['B3', 'B4', 'D5', 'D6', 'E1', 'E2', 'G3', 'G4'];
+
+      const content = document.getElementById('content');
+      content.innerHTML = `
+        <div class="sticky top-14 z-30 bg-[#080c16] border-b border-slate-800/80 p-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button onclick="navigate('detail')" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <div>
+              <h3 class="text-xs font-bold text-white line-clamp-1 font-cinema">${movie.title}</h3>
+              <p class="text-[10px] text-slate-400">CGV Landmark 81 • ${state.booking.time} • Hôm nay</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-rose-500 bg-rose-500/10 px-2.5 py-1 rounded-full border border-rose-500/30">
+            ${state.booking.seats.length} ghế
+          </span>
+        </div>
+
+        <div class="p-4 flex flex-col items-center">
+          <div class="w-11/12 h-3 bg-gradient-to-r from-transparent via-rose-500 to-transparent rounded-t-full shadow-lg shadow-rose-500/50"></div>
+          <div class="w-full text-center text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-1 mb-6 font-cinema">MÀN HÌNH CHIẾU IMAX LASER</div>
+
+          <div class="flex flex-col gap-2 items-center w-full">
+            ${rows.map(row => `
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold text-slate-500 w-3 text-center font-mono">${row}</span>
+                <div class="flex gap-1.5">
+                  ${cols.map(col => {
+                    const seatId = `${row}${col < 10 ? '0' + col : col}`;
+                    const isSelected = state.booking.seats.includes(seatId);
+                    const isTaken = reserved.includes(`${row}${col}`);
+                    
+                    let seatClass = "bg-slate-900 border-slate-700/80 text-slate-400 hover:border-slate-500";
+                    if (isTaken) {
+                      seatClass = "bg-slate-950 border-slate-900 text-slate-800 cursor-not-allowed opacity-40";
+                    } else if (isSelected) {
+                      seatClass = "bg-gradient-to-r from-rose-600 to-red-600 border-rose-400 text-white font-bold shadow-md shadow-rose-600/50 scale-105";
+                    }
+
+                    return `
+                      <button 
+                        ${isTaken ? 'disabled' : ''} 
+                        onclick="toggleSeat('${seatId}')" 
+                        class="w-8 h-8 rounded-lg border text-[10px] flex items-center justify-center transition-all ${seatClass}"
+                      >
+                        ${col}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <span class="text-[10px] font-bold text-slate-500 w-3 text-center font-mono">${row}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center justify-center gap-4 mt-6 text-[10px] text-slate-300">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-slate-900 border border-slate-700 inline-block"></span> Có sẵn
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></span> Đang chọn
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-slate-950 border border-slate-900 opacity-40 inline-block"></span> Đã bán
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-auto sticky bottom-14 bg-[#070b16] border-t border-slate-800 p-4 flex items-center justify-between z-40">
+          <div>
+            <div class="text-[10px] text-slate-400">Ghế đã chọn: <span class="text-white font-bold">${state.booking.seats.join(', ') || 'Chưa chọn'}</span></div>
+            <div class="text-base font-extrabold text-rose-500 font-cinema">${formatCurrency(state.booking.seats.length * movie.price)}</div>
+          </div>
+          <button 
+            onclick="goToFoodStep()" 
+            ${state.booking.seats.length === 0 ? 'disabled' : ''}
+            class="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 disabled:opacity-50 text-white font-bold text-xs py-3 px-5 rounded-xl shadow-lg shadow-rose-600/30 flex items-center gap-1.5 transition-transform active:scale-95 font-cinema tracking-wide"
+          >
+            <span>Tiếp Tục Chọn Bắp Nước</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleSeat(seatId) {
+      if (state.booking.seats.includes(seatId)) {
+        state.booking.seats = state.booking.seats.filter(s => s !== seatId);
+      } else {
+        if (state.booking.seats.length >= 6) {
+          showToast("Mỗi giao dịch tối đa 6 ghế!");
+          return;
+        }
+        state.booking.seats.push(seatId);
+      }
+      renderSeatBooking();
+      lucide.createIcons();
+    }
+
+    function goToFoodStep() {
+      if (state.booking.seats.length === 0) {
+        showToast("Vui lòng chọn ít nhất 1 ghế!");
+        return;
+      }
+      navigate('booking-food');
+    }
+
+    /* ============================================================
+       SCREENS: 3.5 DEDICATED FOOD & BEVERAGE ORDERING STEP
+    ============================================================ */
+    function renderFoodOrderStep() {
+      const content = document.getElementById('content');
+      const totalCombos = Object.values(state.booking.comboQuantities).reduce((a, b) => a + b, 0);
+
+      content.innerHTML = `
+        <div class="sticky top-14 z-30 bg-[#080c16] border-b border-slate-800/80 p-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <button onclick="navigate('booking-seats')" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <div>
+              <h3 class="text-xs font-bold text-white font-cinema">CHỌN BẮP NƯỚC RẠP</h3>
+              <p class="text-[10px] text-slate-400">Bước 2 / 3 trước khi thanh toán</p>
+            </div>
+          </div>
+
+          <button onclick="switchComboAutomatically()" class="text-[10px] bg-gradient-to-r from-amber-500/20 to-rose-500/20 hover:from-amber-500/30 hover:to-rose-500/30 border border-amber-500/40 text-amber-300 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all">
+            <i data-lucide="wand-2" class="w-3 h-3 text-amber-400"></i> Đổi món giùm tôi!
+          </button>
+        </div>
+
+        <div class="p-4 flex flex-col gap-3.5">
+          <div class="bg-gradient-to-r from-rose-950/40 to-slate-900 border border-rose-500/30 rounded-2xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🍿</span>
+              <div class="text-[11px] text-slate-300">
+                <span class="text-rose-400 font-bold">Ưu đãi online:</span> Tiết kiệm 20% khi đặt trước combo bắp nước tại CinePass.
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            ${MOCK_DATA.combos.map(combo => {
+              const qty = state.booking.comboQuantities[combo.id] || 0;
+              return `
+                <div class="bg-[#0f1526] border ${qty > 0 ? 'border-rose-500 ring-1 ring-rose-500/40 bg-rose-950/20' : 'border-slate-800'} rounded-2xl p-3.5 flex gap-3.5 shadow-md items-center transition-all">
+                  <img src="${combo.image}" class="w-20 h-20 rounded-xl object-cover shadow" alt="${combo.name}"/>
+                  <div class="flex-1 flex flex-col justify-between h-full">
+                    <div>
+                      <h4 class="font-bold text-xs text-white font-cinema">${combo.name}</h4>
+                      <p class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${combo.desc}</p>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mt-3">
+                      <span class="text-xs font-extrabold text-rose-500 font-cinema">${formatCurrency(combo.price)}</span>
+                      
+                      <div class="flex items-center gap-2 bg-slate-900 border border-slate-700/80 rounded-xl p-1">
+                        <button onclick="updateCombo('${combo.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs font-bold hover:bg-slate-700 active:scale-95 transition-all">-</button>
+                        <span class="text-xs font-bold text-white w-4 text-center font-cinema">${qty}</span>
+                        <button onclick="updateCombo('${combo.id}', 1)" class="w-6 h-6 rounded-lg bg-gradient-to-r from-rose-600 to-red-600 text-white flex items-center justify-center text-xs font-bold hover:opacity-90 active:scale-95 transition-all">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="mt-auto sticky bottom-14 bg-[#070b16] border-t border-slate-800 p-4 flex items-center justify-between z-40">
+          <div>
+            <div class="text-[10px] text-slate-400">Đã chọn: <span class="text-amber-400 font-bold">${totalCombos} món</span></div>
+            <div class="text-base font-extrabold text-rose-500 font-cinema">${formatCurrency(calculateSubtotal())}</div>
+          </div>
+          <button 
+            onclick="goToCheckout()" 
+            class="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-lg shadow-rose-600/30 flex items-center gap-1.5 transition-transform active:scale-95 font-cinema tracking-wide"
+          >
+            <span>Đến Thanh Toán</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function updateCombo(id, delta) {
+      const current = state.booking.comboQuantities[id] || 0;
+      const updated = Math.max(0, current + delta);
+      state.booking.comboQuantities[id] = updated;
+      if (state.currentTab === 'booking-food') renderFoodOrderStep();
+      else if (state.currentTab === 'booking-seats') renderSeatBooking();
+      lucide.createIcons();
+    }
+
+    function calculateSubtotal() {
+      const moviePrice = (state.booking.movie ? state.booking.movie.price : 110000);
+      const seatTotal = state.booking.seats.length * moviePrice;
+      
+      let comboTotal = 0;
+      MOCK_DATA.combos.forEach(c => {
+        const qty = state.booking.comboQuantities[c.id] || 0;
+        comboTotal += qty * c.price;
+      });
+      return seatTotal + comboTotal;
+    }
+
+    function goToCheckout() {
+      navigate('booking-checkout');
+    }
+
+    /* ============================================================
+       SCREENS: 4. CHECKOUT SCREEN
+    ============================================================ */
+    function renderCheckout() {
+      const movie = state.booking.movie || MOCK_DATA.movies[0];
+      const total = calculateSubtotal();
+
+      const content = document.getElementById('content');
+      content.innerHTML = `
+        <div class="sticky top-14 z-30 bg-[#080c16] border-b border-slate-800/80 p-3 flex items-center gap-2.5">
+          <button onclick="navigate('booking-food')" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <h3 class="text-sm font-bold text-white font-cinema">XÁC NHẬN & THANH TOÁN</h3>
+        </div>
+
+        <div class="p-4 flex flex-col gap-4">
+          <div class="bg-[#0f1526] border border-slate-800 rounded-2xl p-4 flex gap-3 shadow-md">
+            <img src="${movie.poster}" class="w-16 h-24 rounded-lg object-cover shadow" alt="${movie.title}"/>
+            <div class="flex-1">
+              <span class="bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${movie.age}</span>
+              <h4 class="text-sm font-bold text-white mt-1 line-clamp-1 font-cinema">${movie.title}</h4>
+              <p class="text-[11px] text-slate-300 mt-0.5">CGV Vincom Landmark 81</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${state.booking.time} • ${state.booking.date}</p>
+              <p class="text-[11px] text-rose-400 font-semibold mt-1">Ghế: ${state.booking.seats.join(', ')}</p>
+            </div>
+          </div>
+
+          <div class="bg-[#0f1526] border border-slate-800 rounded-2xl p-4 text-xs">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-white uppercase text-[11px] tracking-wider font-cinema">Chi tiết đơn hàng</h4>
+              <button onclick="navigate('booking-food')" class="text-rose-400 text-[10px] font-bold hover:underline">Đổi món bắp nước</button>
+            </div>
+            
+            <div class="flex justify-between py-1.5 border-b border-slate-800 text-slate-300">
+              <span>Vé xem phim (${state.booking.seats.length}x)</span>
+              <span class="font-medium text-white">${formatCurrency(state.booking.seats.length * movie.price)}</span>
+            </div>
+
+            ${MOCK_DATA.combos.map(combo => {
+              const qty = state.booking.comboQuantities[combo.id] || 0;
+              if (qty === 0) return '';
+              return `
+                <div class="flex justify-between py-1.5 border-b border-slate-800 text-slate-300">
+                  <span class="flex items-center gap-1 text-amber-300">
+                    <i data-lucide="popcorn" class="w-3 h-3"></i> ${combo.name} (${qty}x)
+                  </span>
+                  <span class="font-medium text-white">${formatCurrency(qty * combo.price)}</span>
+                </div>
+              `;
+            }).join('')}
+
+            <div class="flex justify-between py-1.5 border-b border-slate-800 text-slate-300">
+              <span class="flex items-center gap-1 text-emerald-400"><i data-lucide="tag" class="w-3 h-3"></i> Giảm giá thành viên</span>
+              <span class="font-medium text-emerald-400">- 20.000₫</span>
+            </div>
+
+            <div class="flex justify-between pt-3 text-sm font-bold text-white">
+              <span class="font-cinema">TỔNG THANH TOÁN</span>
+              <span class="text-rose-500 text-base font-cinema font-extrabold">${formatCurrency(Math.max(0, total - 20000))}</span>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-2.5 font-cinema">Phương thức thanh toán</h4>
+            <div class="flex flex-col gap-2">
+              <label class="flex items-center justify-between p-3 rounded-xl border border-rose-500 bg-rose-500/10 cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-pink-600 flex items-center justify-center text-white font-extrabold text-xs">M</div>
+                  <div>
+                    <div class="text-xs font-bold text-white font-cinema">Ví MoMo</div>
+                    <div class="text-[10px] text-slate-400">Thanh toán 1 chạm tiện lợi</div>
+                  </div>
+                </div>
+                <input type="radio" name="pay" checked class="text-rose-600 focus:ring-0 w-4 h-4"/>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-[#0f1526] cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold text-xs">Z</div>
+                  <div>
+                    <div class="text-xs font-bold text-white font-cinema">ZaloPay</div>
+                    <div class="text-[10px] text-slate-400">Ưu đãi hoàn tiền</div>
+                  </div>
+                </div>
+                <input type="radio" name="pay" class="text-rose-600 focus:ring-0 w-4 h-4"/>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-[#0f1526] cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-extrabold text-xs"><i data-lucide="credit-card" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="text-xs font-bold text-white font-cinema">Thẻ ATM / Visa / Mastercard</div>
+                    <div class="text-[10px] text-slate-400">Cổng Napas & Quốc tế</div>
+                  </div>
+                </div>
+                <input type="radio" name="pay" class="text-rose-600 focus:ring-0 w-4 h-4"/>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 pb-6">
+            <button onclick="confirmBookingSuccess()" class="w-full bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-rose-600/40 flex items-center justify-center gap-2 text-sm transition-transform active:scale-95 font-cinema tracking-wide">
+              <i data-lucide="check-check" class="w-4 h-4"></i> XÁC NHẬN ĐẶT VÉ • ${formatCurrency(Math.max(0, total - 20000))}
+            </button>
+            <p class="text-center text-[10px] text-slate-400 mt-2">Dữ liệu hoàn toàn là Mock Data, bấm là thành công ngay!</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmBookingSuccess() {
+      const movie = state.booking.movie || MOCK_DATA.movies[0];
+      const newTicketId = "TKT-" + Math.floor(100000 + Math.random() * 900000);
+      
+      const newTicket = {
+        id: newTicketId,
+        movieTitle: movie.title,
+        cinema: "CGV Vincom Landmark 81",
+        hall: "Phòng chiếu 05 - IMAX Laser",
+        showDate: "Hôm nay, 19/10/2026",
+        showTime: state.booking.time,
+        seats: [...state.booking.seats],
+        total: Math.max(0, calculateSubtotal() - 20000),
+        qrCode: `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=CINEPASS-${newTicketId}`,
+        status: "ĐÃ XÁC NHẬN",
+        poster: movie.poster
+      };
+
+      MOCK_DATA.userTickets.unshift(newTicket);
+      updateTicketBadge();
+      showToast("Đặt vé thành công! Vé đã được lưu vào mục Vé Của Tôi");
+      navigate('tickets');
+    }
+
+    /* ============================================================
+       SCREENS: 5. MY TICKETS SCREEN
+    ============================================================ */
+    function renderTicketsScreen() {
+      const content = document.getElementById('content');
+      
+      if (MOCK_DATA.userTickets.length === 0) {
+        content.innerHTML = `
+          <div class="p-8 text-center flex flex-col items-center justify-center flex-1">
+            <div class="w-20 h-20 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-4 text-slate-500">
+              <i data-lucide="ticket" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-base font-bold text-white font-cinema">BẠN CHƯA CÓ VÉ NÀO</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs">Hãy chọn một bộ phim bom tấn và đặt vé trải nghiệm ngay hôm nay!</p>
+            <button onclick="navigate('home')" class="mt-5 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-lg shadow-rose-600/30">
+              Khám phá phim ngay
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      content.innerHTML = `
+        <div class="p-4 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-white font-cinema tracking-wide">VÉ PHIM CỦA BẠN (${MOCK_DATA.userTickets.length})</h2>
+            <button onclick="openQrScannerModal()" class="text-xs text-rose-400 font-bold flex items-center gap-1 hover:underline">
+              <i data-lucide="scan" class="w-3.5 h-3.5"></i> Quét mã vào rạp
+            </button>
+          </div>
+
+          ${MOCK_DATA.userTickets.map(ticket => `
+            <div class="bg-[#0f1629] border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl relative cinema-glow">
+              <div class="p-4 flex gap-3.5 border-b border-dashed border-slate-700/80 bg-gradient-to-r from-slate-950/80 to-transparent">
+                <img src="${ticket.poster}" class="w-16 h-24 rounded-lg object-cover shadow" alt="Poster"/>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[9px] font-bold ${ticket.status.includes('CHECK-IN') ? 'text-amber-400 bg-amber-500/10 border border-amber-500/30' : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/30'} px-2 py-0.5 rounded-full uppercase tracking-wider">${ticket.status}</span>
+                    <span class="text-[10px] text-slate-400 font-mono">${ticket.id}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-white mt-1.5 leading-snug font-cinema">${ticket.movieTitle}</h3>
+                  <p class="text-[11px] text-rose-400 font-medium mt-1">${ticket.cinema}</p>
+                  <p class="text-[10px] text-slate-400">${ticket.hall}</p>
+                </div>
+              </div>
+
+              <div class="relative py-2 flex items-center justify-between px-3 bg-[#0a0f1c]">
+                <div class="absolute -left-3 w-6 h-6 rounded-full bg-[#080c16] border-r border-slate-700"></div>
+                <div class="w-full border-t border-dashed border-slate-700"></div>
+                <div class="absolute -right-3 w-6 h-6 rounded-full bg-[#080c16] border-l border-slate-700"></div>
+              </div>
+
+              <div class="p-4 flex items-center justify-between bg-[#0d1324]">
+                <div class="flex flex-col gap-1.5 text-xs">
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase">Thời gian:</span>
+                    <div class="font-bold text-white">${ticket.showTime} • ${ticket.showDate}</div>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase">Vị trí ghế:</span>
+                    <div class="font-extrabold text-rose-500 text-sm font-cinema">${ticket.seats.join(', ')}</div>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase">Tổng tiền:</span>
+                    <div class="font-bold text-slate-200 font-cinema">${formatCurrency(ticket.total)}</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-center bg-white p-2 rounded-xl shadow-lg cursor-pointer group" onclick="openQrScannerModal()">
+                  <img src="${ticket.qrCode}" class="w-20 h-20 group-hover:scale-105 transition-transform" alt="QR Code"/>
+                  <span class="text-[8px] font-mono font-bold text-slate-900 mt-0.5">CHẠM ĐỂ QUÉT</span>
+                </div>
+              </div>
+
+              <div class="px-4 py-2.5 bg-[#090e1a] border-t border-slate-800/80 flex justify-between items-center text-[11px]">
+                <span class="text-slate-400">Đưa mã QR cho nhân viên hoặc máy soát vé</span>
+                <button onclick="openQrScannerModal()" class="text-rose-400 font-bold hover:underline flex items-center gap-1">
+                  <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> Quét vào rạp ngay
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       SCREENS: 6. FIND NEARBY CINEMAS & RICH CINEMA FILTERS
+    ============================================================ */
+    function renderCinemasScreen() {
+      const content = document.getElementById('content');
+      
+      // If currently in scanning mode, render cool radar UI
+      if (state.cinemaFilter.isSearching) {
+        content.innerHTML = `
+          <div class="p-6 flex flex-col items-center justify-center min-h-[520px] text-center">
+            
+            <!-- Radar Scanner Visual Container -->
+            <div class="relative w-56 h-56 flex items-center justify-center my-6">
+              <!-- Pulsing Waves -->
+              <div class="absolute inset-0 rounded-full border border-rose-500/20 radar-ping"></div>
+              <div class="absolute inset-4 rounded-full border border-rose-500/30 radar-ping" style="animation-delay: 0.5s;"></div>
+              
+              <!-- Radar Circles -->
+              <div class="absolute inset-0 rounded-full border border-rose-500/30 bg-[#0d1428]/80 backdrop-blur-md shadow-2xl shadow-rose-950/70"></div>
+              <div class="absolute inset-8 rounded-full border border-dashed border-rose-400/30"></div>
+              <div class="absolute inset-16 rounded-full border border-rose-400/20"></div>
+              <div class="absolute inset-24 rounded-full border border-rose-400/40"></div>
+
+              <!-- Crosshair Grid Lines -->
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-full h-[1px] bg-rose-500/20"></div>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="h-full w-[1px] bg-rose-500/20"></div>
+              </div>
+
+              <!-- Rotating Radar Beam -->
+              <div class="absolute inset-0 rounded-full radar-sweep pointer-events-none" style="background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.45) 0deg, transparent 60deg, transparent 360deg);"></div>
+
+              <!-- Center GPS Pin -->
+              <div class="relative z-10 w-12 h-12 rounded-full bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-600/60 ring-4 ring-rose-500/30">
+                <i data-lucide="crosshair" class="w-6 h-6 text-white animate-spin" style="animation-duration: 4s;"></i>
+              </div>
+
+              <!-- Blips / Cinema Coordinates appearing -->
+              <div class="absolute top-8 right-12 w-3 h-3 rounded-full bg-rose-400 animate-ping"></div>
+              <div class="absolute bottom-10 left-10 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" style="animation-delay: 0.8s;"></div>
+              <div class="absolute top-20 left-6 w-2 h-2 rounded-full bg-amber-400 animate-ping" style="animation-delay: 1.2s;"></div>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono font-bold tracking-widest uppercase mb-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              GPS SAT-RADAR ACTIVE
+            </div>
+
+            <h3 class="text-lg font-cinema font-extrabold text-white tracking-wide">ĐANG QUÉT RẠP GẦN BẠN...</h3>
+            <p class="text-xs text-slate-400 max-w-xs mt-1.5 leading-relaxed">
+              Hệ thống đang dò sóng GPS vệ tinh và tổng hợp các cụm rạp CGV, BHD, Galaxy trong bán kính ≤ 3.5 km...
+            </p>
+
+            <div class="w-48 bg-slate-800/80 rounded-full h-1.5 mt-5 overflow-hidden border border-slate-700">
+              <div class="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 h-full w-full scanner-laser"></div>
+            </div>
+
+            <span class="text-[10px] font-mono text-slate-500 mt-2">Bán kính quét: 3.500m • Tọa độ: 10.795° N, 106.721° E</span>
+          </div>
+        `;
+        return;
+      }
+      
+      // Filter logic
+      let list = MOCK_DATA.cinemas.filter(c => {
+        let matchBrand = true;
+        if (state.cinemaFilter.brand !== 'all') {
+          matchBrand = c.brand.toLowerCase() === state.cinemaFilter.brand.toLowerCase();
+        }
+        let matchDist = true;
+        if (state.cinemaFilter.district !== 'all') {
+          matchDist = c.district.toLowerCase() === state.cinemaFilter.district.toLowerCase();
+        }
+        let matchNearby = true;
+        if (state.cinemaFilter.onlyNearby) {
+          matchNearby = c.distanceNum <= 3.5;
+        }
+        return matchBrand && matchDist && matchNearby;
+      });
+
+      // Sort logic
+      if (state.cinemaFilter.sort === 'distance') {
+        list.sort((a, b) => a.distanceNum - b.distanceNum);
+      } else if (state.cinemaFilter.sort === 'name') {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      content.innerHTML = `
+        <div class="p-4 flex flex-col gap-3.5">
+          <div>
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-white font-cinema tracking-wide">
+                HỆ THỐNG RẠP CHIẾU (${list.length})
+              </h2>
+              
+              <!-- Radar Search Button with Animated Beacon -->
+              <button onclick="startNearbyRadarSearch()" class="relative text-xs ${state.cinemaFilter.onlyNearby ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-lg shadow-rose-600/40 ring-1 ring-rose-400' : 'bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40'} px-3 py-1.5 rounded-full font-bold flex items-center gap-1.5 transition-all active:scale-95">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${state.cinemaFilter.onlyNearby ? 'bg-white' : 'bg-rose-400'} opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${state.cinemaFilter.onlyNearby ? 'bg-white' : 'bg-rose-500'}"></span>
+                </span>
+                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                <span>${state.cinemaFilter.onlyNearby ? 'Đang lọc gần bạn (≤3.5km)' : 'Quét rạp gần đây'}</span>
+              </button>
+            </div>
+            
+            <p class="text-[11px] text-slate-400 mt-1">Định vị GPS chính xác, hỗ trợ đặt trước suất chiếu & chọn phòng vé</p>
+          </div>
+
+          <!-- Active Filter Pill if Nearby Filter Enabled -->
+          ${state.cinemaFilter.onlyNearby ? `
+            <div class="flex items-center justify-between bg-gradient-to-r from-rose-950/60 to-red-950/40 border border-rose-500/50 p-2.5 rounded-xl text-xs text-rose-200">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-lg bg-rose-600/30 flex items-center justify-center text-rose-400">
+                  <i data-lucide="radar" class="w-3.5 h-3.5 animate-spin" style="animation-duration: 5s;"></i>
+                </div>
+                <div>
+                  <span class="font-bold text-white">Đã tìm thấy ${list.length} rạp</span>
+                  <span class="text-[10px] text-slate-300 ml-1">trong bán kính 3.5 km</span>
+                </div>
+              </div>
+              <button onclick="toggleFindNearbyGPS()" class="text-[10px] underline hover:text-white font-medium">Xem tất cả rạp</button>
+            </div>
+          ` : ''}
+
+          <!-- Brand Filters (CGV, BHD, Galaxy, Lotte) -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setCinemaBrandFilter('all')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.cinemaFilter.brand === 'all' ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/30' : 'bg-slate-900 text-slate-300 border border-slate-800'}">Tất cả rạp</button>
+            <button onclick="setCinemaBrandFilter('CGV')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.cinemaFilter.brand === 'CGV' ? 'bg-rose-600 text-white shadow-md' : 'bg-slate-900 text-slate-300 border border-slate-800'}">CGV</button>
+            <button onclick="setCinemaBrandFilter('BHD')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.cinemaFilter.brand === 'BHD' ? 'bg-emerald-600 text-white shadow-md' : 'bg-slate-900 text-slate-300 border border-slate-800'}">BHD Star</button>
+            <button onclick="setCinemaBrandFilter('Galaxy')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.cinemaFilter.brand === 'Galaxy' ? 'bg-amber-600 text-white shadow-md' : 'bg-slate-900 text-slate-300 border border-slate-800'}">Galaxy</button>
+            <button onclick="setCinemaBrandFilter('Lotte')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all ${state.cinemaFilter.brand === 'Lotte' ? 'bg-red-700 text-white shadow-md' : 'bg-slate-900 text-slate-300 border border-slate-800'}">Lotte</button>
+          </div>
+
+          <!-- District Filter Dropdown & Sort Bar -->
+          <div class="flex items-center justify-between gap-2 bg-[#0d1324] border border-slate-800 p-2.5 rounded-xl text-xs">
+            <div class="flex items-center gap-1.5 flex-1">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i>
+              <span class="text-slate-400 text-[11px]">Khu vực:</span>
+              <select onchange="setCinemaDistrict(this.value)" class="bg-[#141b30] text-slate-200 border border-slate-700 rounded-lg px-2 py-1 text-xs focus:outline-none">
+                <option value="all" ${state.cinemaFilter.district === 'all' ? 'selected' : ''}>Toàn TP.HCM</option>
+                <option value="Quận 1" ${state.cinemaFilter.district === 'Quận 1' ? 'selected' : ''}>Quận 1</option>
+                <option value="Bình Thạnh" ${state.cinemaFilter.district === 'Bình Thạnh' ? 'selected' : ''}>Bình Thạnh</option>
+                <option value="Thủ Đức" ${state.cinemaFilter.district === 'Thủ Đức' ? 'selected' : ''}>TP. Thủ Đức</option>
+                <option value="Quận 7" ${state.cinemaFilter.district === 'Quận 7' ? 'selected' : ''}>Quận 7</option>
+                <option value="Quận 10" ${state.cinemaFilter.district === 'Quận 10' ? 'selected' : ''}>Quận 10</option>
+                <option value="Tân Bình" ${state.cinemaFilter.district === 'Tân Bình' ? 'selected' : ''}>Tân Bình</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 text-[11px]">Xếp theo:</span>
+              <select onchange="setCinemaSort(this.value)" class="bg-[#141b30] text-slate-200 border border-slate-700 rounded-lg px-2 py-1 text-xs focus:outline-none font-medium">
+                <option value="distance" ${state.cinemaFilter.sort === 'distance' ? 'selected' : ''}>Gần nhất</option>
+                <option value="name" ${state.cinemaFilter.sort === 'name' ? 'selected' : ''}>Tên A-Z</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cinemas List -->
+          <div class="flex flex-col gap-3.5 mt-1">
+            ${list.length === 0 ? `
+              <div class="p-8 text-center bg-[#0d1324] rounded-2xl border border-slate-800">
+                <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mx-auto text-slate-500 mb-2">
+                  <i data-lucide="map-pin-off" class="w-6 h-6"></i>
+                </div>
+                <p class="text-xs text-slate-400">Không tìm thấy rạp nào khớp với bộ lọc đã chọn.</p>
+                <button onclick="resetCinemaFilter()" class="mt-3 text-xs bg-rose-600 hover:bg-rose-500 text-white font-bold py-1.5 px-3.5 rounded-lg shadow-lg">Đặt lại bộ lọc</button>
+              </div>
+            ` : list.map(c => `
+              <div class="bg-[#0f1526] border border-slate-800 rounded-2xl overflow-hidden shadow-lg group hover:border-slate-700 transition-all cinema-card-glow">
+                <div class="relative h-36 w-full">
+                  <img src="${c.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${c.name}"/>
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
+                  
+                  <div class="absolute top-2.5 left-2.5 bg-rose-600/90 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-md shadow">
+                    ${c.brand}
+                  </div>
+
+                  <div class="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white flex items-center gap-1 border border-white/10">
+                    <i data-lucide="navigation" class="w-3 h-3 text-rose-500"></i> ${c.distance}
+                  </div>
+                </div>
+
+                <div class="p-3.5 -mt-3 relative z-10">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-sm text-white font-cinema">${c.name}</h3>
+                    <span class="text-[9px] bg-slate-800 text-slate-300 font-bold px-1.5 py-0.2 rounded border border-slate-700">${c.district}</span>
+                  </div>
+
+                  <p class="text-[11px] text-slate-400 flex items-center gap-1 mt-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i> ${c.address}
+                  </p>
+
+                  <div class="flex flex-wrap gap-1.5 mt-2.5">
+                    ${c.formats.map(f => `
+                      <span class="text-[9px] font-semibold bg-slate-900 text-slate-300 px-2 py-0.5 rounded-md border border-slate-800">${f}</span>
+                    `).join('')}
+                  </div>
+
+                  <div class="mt-3 pt-2.5 border-t border-slate-800 flex justify-between items-center">
+                    <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping"></span> Đang mở cửa
+                    </span>
+                    <button onclick="navigate('home')" class="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow transition-all active:scale-95">
+                      Xem lịch chiếu
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function startNearbyRadarSearch() {
+      // If already filtered, toggle off
+      if (state.cinemaFilter.onlyNearby) {
+        state.cinemaFilter.onlyNearby = false;
+        showToast("Đã hiển thị toàn bộ hệ thống rạp!");
+        renderCinemasScreen();
+        lucide.createIcons();
+        return;
+      }
+
+      // Enter cool radar scan state
+      state.cinemaFilter.isSearching = true;
+      renderCinemasScreen();
+      lucide.createIcons();
+
+      // Simulate satellite GPS scan for 1.8 seconds
+      setTimeout(() => {
+        state.cinemaFilter.isSearching = false;
+        state.cinemaFilter.onlyNearby = true;
+        renderCinemasScreen();
+        lucide.createIcons();
+        showToast("🎯 Đã định vị thành công! Tìm thấy các rạp gần bạn nhất (≤ 3.5 km)");
+      }, 1800);
+    }
+
+    function toggleFindNearbyGPS() {
+      if (!state.cinemaFilter.onlyNearby) {
+        startNearbyRadarSearch();
+      } else {
+        state.cinemaFilter.onlyNearby = false;
+        showToast("Đã hiển thị toàn bộ các rạp trong khu vực!");
+        renderCinemasScreen();
+        lucide.createIcons();
+      }
+    }
+
+    function setCinemaBrandFilter(brand) {
+      state.cinemaFilter.brand = brand;
+      renderCinemasScreen();
+      lucide.createIcons();
+    }
+
+    function setCinemaDistrict(dist) {
+      state.cinemaFilter.district = dist;
+      renderCinemasScreen();
+      lucide.createIcons();
+    }
+
+    function setCinemaSort(sort) {
+      state.cinemaFilter.sort = sort;
+      renderCinemasScreen();
+      lucide.createIcons();
+    }
+
+    function resetCinemaFilter() {
+      state.cinemaFilter = { brand: 'all', district: 'all', sort: 'distance', onlyNearby: false };
+      renderCinemasScreen();
+      lucide.createIcons();
+    }
+
+    /* ============================================================
+       SCREENS: 7. USER PROFILE & GAMIFIED ROADMAP
+    ============================================================ */
+    function renderProfileScreen() {
+      const content = document.getElementById('content');
+      const u = MOCK_DATA.user;
+
+      content.innerHTML = `
+        <div class="p-4 flex flex-col gap-4">
+          <!-- Profile Card -->
+          <div class="bg-gradient-to-br from-[#131b30] to-[#0d1222] border border-slate-700/80 rounded-2xl p-4 shadow-xl cinema-glow">
+            <div class="flex items-center gap-3.5">
+              <img src="${u.avatar}" class="w-14 h-14 rounded-full object-cover ring-2 ring-rose-500 shadow-lg" alt="Avatar"/>
+              <div class="flex-1">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-bold text-sm text-white font-cinema">${u.name}</h3>
+                  <span class="bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[9px] font-bold px-1.5 py-0.2 rounded font-cinema">${u.tier}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${u.email}</p>
+                <div class="flex items-center gap-2 mt-2">
+                  <span class="text-[10px] text-slate-300 bg-slate-900 border border-slate-700/60 px-2.5 py-0.5 rounded-md font-semibold">
+                    ⭐ ${u.points} Điểm CinePoints
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fast Toggle Login/Logout Mock Button -->
+            <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between">
+              <span class="text-xs text-slate-300">Trạng thái: <strong class="${u.isLoggedIn ? 'text-emerald-400' : 'text-rose-400'}">${u.isLoggedIn ? 'Đã đăng nhập' : 'Chưa đăng nhập'}</strong></span>
+              ${u.isLoggedIn ? `
+                <button onclick="quickLogout()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs py-1.5 px-3 rounded-xl flex items-center gap-1.5 transition-transform active:scale-95">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                  <span>Đăng Xuất</span>
+                </button>
+              ` : `
+                <button onclick="navigate('login')" class="bg-gradient-to-r from-rose-600 to-red-600 hover:opacity-95 text-white font-bold text-xs py-1.5 px-3 rounded-xl flex items-center gap-1.5 transition-transform active:scale-95">
+                  <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                  <span>Đăng Nhập</span>
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- GAMIFIED ROADMAP -->
+          <div class="bg-[#0f1526] border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-cinema font-bold text-xs text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <i data-lucide="gamepad-2" class="w-4 h-4 text-rose-500"></i> Lộ Trình Thăng Hạng & Quà Tặng
+                </h3>
+                <p class="text-[10px] text-slate-400">Tích lũy CinePoints qua từng chuyến xem phim để mở khóa rương quà</p>
+              </div>
+              <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">Lv.4</span>
+            </div>
+
+            <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-800 mb-4">
+              <div class="h-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 rounded-full" style="width: 70%"></div>
+            </div>
+
+            <div class="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-rose-500 before:via-amber-500 before:to-slate-800">
+              ${u.roadmap.map(item => `
+                <div class="relative flex items-center justify-between group">
+                  <div class="absolute -left-6 w-5 h-5 rounded-full ${item.unlocked ? 'bg-gradient-to-tr from-rose-600 to-amber-500 ring-4 ring-rose-500/20' : 'bg-slate-800 ring-2 ring-slate-700'} flex items-center justify-center text-white text-[9px] font-bold shadow">
+                    ${item.unlocked ? '✓' : '🔒'}
+                  </div>
+
+                  <div class="flex-1 bg-[#12192e] border ${item.current ? 'border-rose-500/80 ring-1 ring-rose-500/40 bg-gradient-to-r from-rose-950/30 to-[#12192e]' : 'border-slate-800/80'} p-3 rounded-xl ml-2 shadow-sm">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-cinema text-xs font-bold ${item.unlocked ? 'text-white' : 'text-slate-400'}">Hạng ${item.rank}</span>
+                        ${item.current ? '<span class="text-[8px] bg-rose-600 text-white font-extrabold px-1.5 py-0.2 rounded-full uppercase tracking-wider animate-pulse">Hiện Tại</span>' : ''}
+                      </div>
+                      <span class="text-[10px] font-mono text-slate-400">${item.minPoints} pts</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80">
+                      <div class="text-[10px] text-amber-300 flex items-center gap-1">
+                        <i data-lucide="${item.icon}" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Quà: <strong>${item.reward}</strong></span>
+                      </div>
+                      <button onclick="claimRankReward('${item.rank}', ${item.unlocked})" class="text-[10px] font-bold px-2 py-0.5 rounded-lg transition-all ${item.unlocked ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}">
+                        ${item.unlocked ? 'Nhận quà' : 'Chưa mở'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Settings list -->
+          <div class="bg-[#0f1526] border border-slate-800 rounded-2xl overflow-hidden divide-y divide-slate-800/80 text-xs text-slate-200">
+            <div onclick="navigate('login')" class="p-3.5 flex items-center justify-between hover:bg-slate-800/50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="key-round" class="w-4 h-4 text-rose-500"></i>
+                <span>Trang đăng nhập tài khoản riêng</span>
+              </div>
+              <span class="text-[10px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded font-bold">Mở trang</span>
+            </div>
+            <div onclick="openQrScannerModal()" class="p-3.5 flex items-center justify-between hover:bg-slate-800/50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="scan-line" class="w-4 h-4 text-emerald-400"></i>
+                <span>Cổng quét QR vào rạp chiếu</span>
+              </div>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">Mở máy quét</span>
+            </div>
+            <div onclick="navigate('tickets')" class="p-3.5 flex items-center justify-between hover:bg-slate-800/50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="ticket" class="w-4 h-4 text-rose-500"></i>
+                <span>Lịch sử đặt vé rạp</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            </div>
+            <div onclick="showToast('Bạn có 4 voucher giảm giá còn hạn')" class="p-3.5 flex items-center justify-between hover:bg-slate-800/50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+                <span>Kho voucher khuyến mãi (4)</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            </div>
+            <div onclick="showToast('Tính năng thông báo đang bật')" class="p-3.5 flex items-center justify-between hover:bg-slate-800/50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="bell" class="w-4 h-4 text-blue-400"></i>
+                <span>Thông báo nhắc giờ chiếu phim</span>
+              </div>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">Bật</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function claimRankReward(rank, unlocked) {
+      if (!unlocked) {
+        showToast("Bạn cần tích lũy thêm điểm để mở khóa phần quà này!");
+        return;
+      }
+      showToast(`🎁 Chúc mừng! Đã nhận quà tặng của Hạng ${rank} thành công!`);
+    }
+
+    /* ============================================================
+       INIT APP
+    ============================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAuth();
+      updateTicketBadge();
+      navigate('home');
+    });
+  </script>
+</body>
+</html>

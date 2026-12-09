@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "black-assistant"
+version = "1.0.0"
+description = "Windows desktop AI assistant powered by Gemini and Windows Graphics Capture"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Black Team" }
+]
+dependencies = [
+    "PyQt6>=6.6",
+    "google-genai>=1.0",
+    "mss>=9.0",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.0",
+    "pywin32>=306",
+    "Pillow>=10.0",
+    "pytest>=7.4",
+    "pytest-qt>=4.2",
+    "pytest-asyncio>=0.23",
+]
+
+[project.scripts]
+black-assistant = "black_assistant.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+addopts = "-ra -q"
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"

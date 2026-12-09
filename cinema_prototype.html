@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CINEMAX - Mobile App Redesign (Vùng bấm cực lớn & AI Agent gợi ý)</title>
+  <style>
+    :root {
+      --bg-dark: #0A0A0F;
+      --bg-card: #15161E;
+      --bg-card-elevated: #1F212C;
+      --bg-card-hover: #2A2D3C;
+      --primary-red: #E50914;
+      --primary-red-hover: #FF1E28;
+      --primary-red-glow: rgba(229, 9, 20, 0.45);
+      --ai-purple: #8B5CF6;
+      --ai-purple-glow: rgba(139, 92, 246, 0.45);
+      --accent-yellow: #FFB800;
+      --accent-green: #10B981;
+      --text-white: #FFFFFF;
+      --text-muted: #9CA3AF;
+      --text-dim: #6B7280;
+      --border-color: #272A36;
+      --border-active: #E50914;
+      --seat-standard: #374151;
+      --seat-vip: #D97706;
+      --seat-couple: #EC4899;
+      --seat-selected: #E50914;
+      --seat-occupied: #1E2028;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --min-touch: 50px; /* Touch target tối ưu >= 50px */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #030306;
+      color: var(--text-white);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px 8px;
+      user-select: none;
+    }
+
+    /* Thiết bị di động mô phỏng iPhone 14/15 Pro */
+    .mobile-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 880px;
+      background: var(--bg-dark);
+      border-radius: 46px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 0 12px #181922;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar iOS */
+    .status-bar {
+      height: 48px;
+      padding: 12px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-white);
+      z-index: 90;
+      background: rgba(10, 10, 15, 0.92);
+      backdrop-filter: blur(16px);
+    }
+    .island-pill {
+      width: 116px;
+      height: 28px;
+      background: #000;
+      border-radius: 20px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Màn hình điều hướng (Views) */
+    .screen-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 96px; /* Khoảng trống cho Bottom Nav cố định */
+    }
+    .screen-view.active {
+      display: flex;
+    }
+    .screen-view::-webkit-scrollbar { display: none; }
+
+    /* Top App Header cố định */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(10, 10, 15, 0.96);
+      backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .header-title-text {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    /* NÚT BẤM VÙNG NHẬN SIÊU TO (TOUCH TARGET >= 50px) */
+    .touch-btn {
+      min-width: var(--min-touch);
+      min-height: var(--min-touch);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: all 0.16s ease-in-out;
+    }
+    .touch-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-circle-50 {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      color: var(--text-white);
+      border: 1.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-circle-50:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary-red);
+    }
+
+    .btn-cta-primary {
+      background: var(--primary-red);
+      color: #fff;
+      box-shadow: 0 8px 25px var(--primary-red-glow);
+      width: 100%;
+      height: 56px;
+      border-radius: var(--radius-full);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .btn-cta-primary:hover {
+      background: var(--primary-red-hover);
+    }
+
+    .btn-cta-ai {
+      background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+      color: #fff;
+      box-shadow: 0 8px 25px var(--ai-purple-glow);
+      width: 100%;
+      height: 54px;
+      border-radius: var(--radius-full);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* HÀNG CUỐI CỐ ĐỊNH (BOTTOM NAVIGATION BAR) */
+    .fixed-bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 82px;
+      background: rgba(14, 15, 22, 0.98);
+      backdrop-filter: blur(28px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 8px 16px;
+      z-index: 80;
+    }
+    .nav-tab {
+      flex: 1;
+      height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 700;
+      gap: 4px;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      transition: color 0.18s;
+      position: relative;
+    }
+    .nav-tab.active {
+      color: var(--primary-red);
+    }
+    .nav-tab.nav-ai {
+      color: var(--ai-purple);
+    }
+    .nav-tab.nav-ai.active {
+      color: #C084FC;
+    }
+    .nav-tab svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2.2;
+    }
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: 22%;
+      background: var(--primary-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* THANH THAO TÁC CỐ ĐỊNH PHÍA TRÊN NAV (CHO LUỒNG ĐẶT VÉ) */
+    .sticky-flow-footer {
+      position: sticky;
+      bottom: 0;
+      background: rgba(18, 19, 27, 0.98);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 18px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 75;
+      box-shadow: 0 -10px 25px rgba(0,0,0,0.5);
+    }
+    .flow-price-block {
+      display: flex;
+      flex-direction: column;
+    }
+    .flow-price-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .flow-price-val {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--primary-red);
+    }
+
+    /* STEP INDICATOR */
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-dark);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+    .step-item.active { color: var(--primary-red); }
+    .step-item.done { color: var(--accent-green); }
+    .step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .step-item.active .step-circle { background: var(--primary-red); color: #fff; }
+    .step-divider { width: 20px; height: 2px; background: var(--border-color); }
+
+    /* MÀN HÌNH CHỌN CHỖ NGỒI VỚI PRESET MOCK */
+    .screen-curve-box {
+      text-align: center;
+      margin: 14px 20px 20px;
+    }
+    .screen-glow-line {
+      height: 6px;
+      width: 85%;
+      margin: 0 auto 6px;
+      background: linear-gradient(90deg, transparent, #E50914, transparent);
+      border-radius: 50%;
+      box-shadow: 0 4px 20px rgba(229, 9, 20, 0.7);
+    }
+    .screen-label-text {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    /* Nút Mock Chọn Sẵn Ghế (1-Click Presets) */
+    .seat-presets-row {
+      display: flex;
+      gap: 8px;
+      padding: 6px 16px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .seat-presets-row::-webkit-scrollbar { display: none; }
+    .preset-pill {
+      height: 42px;
+      padding: 0 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 21px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+    .preset-pill:hover, .preset-pill:active {
+      background: var(--bg-card-hover);
+      border-color: var(--primary-red);
+      color: #fff;
+    }
+
+    /* Lưới ghế to bản, dễ bấm trên mobile */
+    .seat-container {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+      padding: 4px 10px;
+    }
+    .seat-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .row-name {
+      width: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    /* VÙNG NHẬN GHẾ ĐƯỢC MỞ RỘNG (34x34px + padding cảm ứng) */
+    .seat {
+      width: 33px;
+      height: 33px;
+      background: var(--seat-standard);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .seat.vip {
+      background: #3B2E15;
+      border: 1.5px solid var(--accent-yellow);
+      color: var(--accent-yellow);
+    }
+    .seat.couple {
+      width: 74px;
+      background: #381827;
+      border: 1.5px solid var(--seat-couple);
+      color: var(--seat-couple);
+    }
+    .seat.selected {
+      background: var(--seat-selected) !important;
+      border-color: #fff !important;
+      color: #fff !important;
+      transform: scale(1.12);
+      box-shadow: 0 0 16px var(--primary-red-glow);
+      z-index: 5;
+    }
+    .seat.occupied {
+      background: var(--seat-occupied) !important;
+      border-color: transparent !important;
+      color: #3B3E4D !important;
+      cursor: not-allowed;
+    }
+
+    /* AI AGENT RECOMMENDATION SECTION & DRAWER */
+    .ai-agent-banner {
+      margin: 14px 18px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, rgba(236, 72, 153, 0.15) 100%);
+      border: 1.5px solid rgba(139, 92, 246, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .ai-agent-glow {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, var(--ai-purple-glow) 0%, transparent 70%);
+      top: -40px;
+      right: -30px;
+    }
+
+    .ai-input-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 12px 18px;
+    }
+    .ai-text-field {
+      width: 100%;
+      height: 52px;
+      background: #1C1E29;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: #fff;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .ai-text-field:focus {
+      border-color: var(--ai-purple);
+      background: #222533;
+    }
+
+    /* Chip bấm nhanh cho AI */
+    .ai-quick-chip {
+      height: 44px;
+      padding: 0 14px;
+      background: #232534;
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      color: #E2E8F0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-quick-chip:active {
+      background: var(--ai-purple);
+      color: #fff;
+    }
+
+    /* Recommendation Card Result */
+    .movie-rec-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin: 12px 18px;
+      display: flex;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+    .movie-rec-card:hover {
+      border-color: var(--primary-red);
+      background: var(--bg-card-hover);
+    }
+
+    /* Big Date Pills */
+    .date-scroll-row {
+      display: flex;
+      gap: 10px;
+      padding: 10px 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .date-scroll-row::-webkit-scrollbar { display: none; }
+    .date-tap-pill {
+      min-width: 68px;
+      height: 80px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .date-tap-pill.active {
+      background: var(--primary-red);
+      border-color: var(--primary-red);
+      box-shadow: 0 8px 20px var(--primary-red-glow);
+    }
+
+    /* Showtime Big Chips (88x54px) */
+    .showtime-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px 18px;
+    }
+    .showtime-pill {
+      height: 56px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .showtime-pill.active {
+      background: rgba(229, 9, 20, 0.16);
+      border-color: var(--primary-red);
+      color: var(--primary-red);
+    }
+
+    /* F&B Counter Buttons */
+    .fnb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin: 10px 18px;
+    }
+    .counter-circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #282B3A;
+      color: #fff;
+      border: none;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .counter-circle-btn:active { background: var(--primary-red); }
+
+    /* Payment Option Card Full Click */
+    .payment-full-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin: 10px 18px;
+      cursor: pointer;
+    }
+    .payment-full-card.selected {
+      border-color: var(--primary-red);
+      background: rgba(229, 9, 20, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-frame">
+    <!-- Status Bar iOS -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="island-pill"></div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span style="font-size:12px;">5G</span>
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0.5" y="0.5" width="14" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M16 4.5V7.5" stroke="currentColor" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: TRANG CHỦ ==================== -->
+    <div id="tab-home" class="screen-view active">
+      <div class="top-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:38px; height:38px; background:var(--primary-red); border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px;">C</div>
+          <div>
+            <span class="header-title-text">CINEMAX</span>
+            <div style="font-size:11px; color:var(--text-muted);">Landmark 81 • TP.HCM</div>
+          </div>
+        </div>
+        <button class="touch-btn btn-circle-50" onclick="switchTab('tab-ai')">
+          <span style="font-size:20px;">🤖</span>
+        </button>
+      </div>
+
+      <!-- AI Recommendation Teaser Banner -->
+      <div class="ai-agent-banner" onclick="switchTab('tab-ai')" style="cursor:pointer;">
+        <div class="ai-agent-glow"></div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <span style="font-size:13px; font-weight:800; color:#C084FC; background:rgba(139, 92, 246, 0.25); padding:3px 10px; border-radius:12px;">✨ AI CINEMA AGENT</span>
+        </div>
+        <h3 style="font-size:17px; font-weight:800; margin-bottom:4px;">Chưa biết xem gì hôm nay?</h3>
+        <p style="font-size:13px; color:var(--text-muted); line-height:1.4;">Gõ vài chữ đại đại theo tâm trạng (VD: "hành động cười xỉu", "phim hẹn hò lãng mạn"). AI sẽ gợi ý suất chuẩn gu ngay!</p>
+      </div>
+
+      <!-- Hero Poster Movie -->
+      <div style="position:relative; margin:6px 18px 16px; border-radius:24px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,0.6);">
+        <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&auto=format&fit=crop" style="width:100%; height:320px; object-fit:cover; display:block;">
+        <div style="position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(10,10,15,0.95) 100%); padding:20px; display:flex; flex-direction:column; justify-content:flex-end;">
+          <span style="background:var(--primary-red); color:#fff; font-size:11px; font-weight:800; padding:4px 8px; border-radius:6px; width:fit-content; margin-bottom:6px;">T18 • BOM TẤN TUẦN NÀY</span>
+          <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Vùng Đất Quỷ Dữ: Hồi Kết</h2>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">⭐ 9.2/10 • 128 phút • IMAX 3D, 2D</div>
+          <button class="touch-btn btn-cta-primary" onclick="startBooking('Vùng Đất Quỷ Dữ: Hồi Kết', 110000)">
+            🎟️ Đặt Vé Nhanh (Từ 110k)
+          </button>
+        </div>
+      </div>
+
+      <!-- Danh Sách Phim Đang Chiếu -->
+      <div style="padding:10px 18px 6px;">
+        <h3 style="font-size:17px; font-weight:800; margin-bottom:12px;">Phim Nổi Bật Tại Rạp</h3>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 18px 20px;">
+        <div class="movie-rec-card" style="margin:0; flex-direction:column; padding:10px; cursor:pointer;" onclick="startBooking('Hố Sâu Tử Thần', 90000)">
+          <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&auto=format&fit=crop" style="width:100%; height:160px; object-fit:cover; border-radius:12px; margin-bottom:8px;">
+          <h4 style="font-size:14px; font-weight:800;">Hố Sâu Tử Thần</h4>
+          <span style="font-size:12px; color:var(--text-muted);">⭐ 8.7 • Kinh dị</span>
+          <button class="touch-btn" style="margin-top:8px; height:44px; width:100%; background:var(--bg-card-elevated); border:1px solid var(--border-color); color:#fff; font-size:13px; border-radius:10px;">Đặt vé</button>
+        </div>
+        <div class="movie-rec-card" style="margin:0; flex-direction:column; padding:10px; cursor:pointer;" onclick="startBooking('Chiến Binh Vũ Trụ', 95000)">
+          <img src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400&auto=format&fit=crop" style="width:100%; height:160px; object-fit:cover; border-radius:12px; margin-bottom:8px;">
+          <h4 style="font-size:14px; font-weight:800;">Chiến Binh Vũ Trụ</h4>
+          <span style="font-size:12px; color:var(--text-muted);">⭐ 9.0 • Hành động</span>
+          <button class="touch-btn" style="margin-top:8px; height:44px; width:100%; background:var(--bg-card-elevated); border:1px solid var(--border-color); color:#fff; font-size:13px; border-radius:10px;">Đặt vé</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: AI AGENT GỢI Ý PHIM ==================== -->
+    <div id="tab-ai" class="screen-view">
+      <div class="top-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">🤖</span>
+          <div>
+            <span class="header-title-text" style="color:#C084FC;">AI Cinema Agent</span>
+            <div style="font-size:11px; color:var(--text-muted);">Trợ lý gợi ý phim thông minh</div>
+          </div>
+        </div>
+        <button class="touch-btn btn-circle-50" onclick="switchTab('tab-home')">✕</button>
+      </div>
+
+      <!-- Ô nhập gợi ý nhanh "Gõ vài chữ đại đại" -->
+      <div class="ai-input-card">
+        <label style="display:block; font-size:13px; font-weight:700; color:#C084FC; margin-bottom:8px;">
+          Tâm trạng hoặc từ khoá đại đại của bạn hôm nay:
+        </label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="ai-user-query" class="ai-text-field" placeholder="VD: phim hành động cháy nổ, muốn khóc, đi date..." value="hành động kịch tính cuốn hút">
+          <button class="touch-btn" style="height:52px; padding:0 18px; background:linear-gradient(135deg, #8B5CF6, #EC4899); color:#fff; border-radius:var(--radius-md); font-weight:800;" onclick="triggerAIRecs()">
+            Tìm
+          </button>
+        </div>
+
+        <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="ai-quick-chip" onclick="quickAISearch('Phim kinh dị ám ảnh')">👻 Kinh dị ám ảnh</span>
+          <span class="ai-quick-chip" onclick="quickAISearch('Phim hẹn hò ngọt ngào')">💖 Đi date với người yêu</span>
+          <span class="ai-quick-chip" onclick="quickAISearch('Hài hước xả stress')">😂 Hài bựa cười xỉu</span>
+          <span class="ai-quick-chip" onclick="quickAISearch('Hoạt hình gia đình')">🍿 Hoạt hình vui nhộn</span>
+        </div>
+      </div>
+
+      <!-- Kết quả gợi ý từ AI Agent -->
+      <div style="padding:4px 18px 8px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:14px; font-weight:800; color:var(--text-muted);">Gợi Ý Tối Ưu Cho Bạn:</span>
+        <span style="font-size:12px; color:#C084FC; font-weight:700;">Độ trùng khớp 98%</span>
+      </div>
+
+      <div id="ai-results-container">
+        <!-- AI Card 1 -->
+        <div class="movie-rec-card">
+          <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&auto=format&fit=crop" style="width:84px; height:120px; object-fit:cover; border-radius:12px;">
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <h4 style="font-size:15px; font-weight:800;">Vùng Đất Quỷ Dữ: Hồi Kết</h4>
+                <span style="background:rgba(16,185,129,0.2); color:var(--accent-green); font-size:11px; font-weight:800; padding:2px 6px; border-radius:6px;">98% MATCH</span>
+              </div>
+              <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Phù hợp từ khoá "hành động kịch tính", tiết tấu nhanh, kỹ xảo đỉnh cao màn IMAX.</p>
+            </div>
+            <button class="touch-btn btn-cta-primary" style="height:44px; font-size:13px;" onclick="startBooking('Vùng Đất Quỷ Dữ: Hồi Kết', 110000)">
+              Đặt Suất 18:30 Này Luôn
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Card 2 -->
+        <div class="movie-rec-card">
+          <img src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=300&auto=format&fit=crop" style="width:84px; height:120px; object-fit:cover; border-radius:12px;">
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <h4 style="font-size:15px; font-weight:800;">Chiến Binh Vũ Trụ</h4>
+                <span style="background:rgba(16,185,129,0.2); color:var(--accent-green); font-size:11px; font-weight:800; padding:2px 6px; border-radius:6px;">92% MATCH</span>
+              </div>
+              <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Đấu súng viễn tưởng hấp dẫn, âm thanh vòm Dolby Atmos bao phê.</p>
+            </div>
+            <button class="touch-btn btn-cta-primary" style="height:44px; font-size:13px;" onclick="startBooking('Chiến Binh Vũ Trụ', 95000)">
+              Đặt Suất 19:45 Này Luôn
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LUỒNG ĐẶT VÉ (BOOKING SEAT MAP) ==================== -->
+    <div id="screen-booking-flow" class="screen-view">
+      <div class="top-header">
+        <button class="touch-btn btn-circle-50" onclick="switchTab('tab-home')">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <div style="text-align:center;">
+          <span class="header-title-text" id="booking-movie-title">Chọn Suất & Chỗ Ngồi</span>
+          <div style="font-size:11px; color:var(--text-muted);">Cinemax Landmark 81 • Phòng 04</div>
+        </div>
+        <div style="width:50px;"></div>
+      </div>
+
+      <!-- Step Breadcrumb -->
+      <div class="flow-steps">
+        <div class="step-item active"><span class="step-circle">1</span> Chọn ghế</div>
+        <div class="step-divider"></div>
+        <div class="step-item"><span class="step-circle">2</span> Bắp nước</div>
+        <div class="step-divider"></div>
+        <div class="step-item"><span class="step-circle">3</span> Thanh toán</div>
+      </div>
+
+      <!-- Date Pills 68x80px -->
+      <div class="date-scroll-row">
+        <div class="date-tap-pill active" onclick="pickDate(this)">
+          <span style="font-size:12px; color:#fff;">Hôm nay</span>
+          <span style="font-size:20px; font-weight:900;">19</span>
+        </div>
+        <div class="date-tap-pill" onclick="pickDate(this)">
+          <span style="font-size:12px; color:var(--text-muted);">T3</span>
+          <span style="font-size:20px; font-weight:900;">20</span>
+        </div>
+        <div class="date-tap-pill" onclick="pickDate(this)">
+          <span style="font-size:12px; color:var(--text-muted);">T4</span>
+          <span style="font-size:20px; font-weight:900;">21</span>
+        </div>
+        <div class="date-tap-pill" onclick="pickDate(this)">
+          <span style="font-size:12px; color:var(--text-muted);">T5</span>
+          <span style="font-size:20px; font-weight:900;">22</span>
+        </div>
+      </div>
+
+      <!-- Showtime Grid 3 columns -->
+      <div class="showtime-grid-3">
+        <div class="showtime-pill active" onclick="pickTime(this)">
+          <span style="font-size:16px; font-weight:900;">18:30</span>
+          <span style="font-size:11px; color:var(--primary-red);">IMAX 3D</span>
+        </div>
+        <div class="showtime-pill" onclick="pickTime(this)">
+          <span style="font-size:16px; font-weight:900;">19:45</span>
+          <span style="font-size:11px; color:var(--text-muted);">2D Phụ đề</span>
+        </div>
+        <div class="showtime-pill" onclick="pickTime(this)">
+          <span style="font-size:16px; font-weight:900;">21:15</span>
+          <span style="font-size:11px; color:var(--text-muted);">2D Lồng tiếng</span>
+        </div>
+      </div>
+
+      <!-- 1-CLICK MOCK / PRESET SELECTION ROW -->
+      <div style="padding:4px 18px 2px;">
+        <span style="font-size:12px; font-weight:800; color:var(--text-muted);">CHỌN BẤT KỲ HOẶC CHỌN NHANH THEO MẪU:</span>
+      </div>
+      <div class="seat-presets-row">
+        <button class="preset-pill" onclick="applyPresetSeats('best_vip')">
+          ⭐ Gợi ý 2 ghế VIP đẹp nhất (C4, C5)
+        </button>
+        <button class="preset-pill" onclick="applyPresetSeats('center_view')">
+          🎯 Chọn 2 ghế giữa trung tâm (B3, B4)
+        </button>
+        <button class="preset-pill" onclick="applyPresetSeats('sweetbox')">
+          💑 Chọn Ghế Đôi Sweetbox (D1)
+        </button>
+        <button class="preset-pill" onclick="applyPresetSeats('clear')">
+          🔄 Xoá chọn lại
+        </button>
+      </div>
+
+      <!-- Screen Line -->
+      <div class="screen-curve-box">
+        <div class="screen-glow-line"></div>
+        <div class="screen-label-text">MÀN HÌNH CHIẾU</div>
+      </div>
+
+      <!-- Lưới Ghế 33x33px Dễ Bấm Bất Kỳ -->
+      <div class="seat-container">
+        <!-- Hàng A (Thường 90k) -->
+        <div class="seat-row">
+          <span class="row-name">A</span>
+          <div class="seat occupied">1</div>
+          <div class="seat occupied">2</div>
+          <div class="seat" onclick="clickSeat(this, 'A3', 90000)">3</div>
+          <div class="seat" onclick="clickSeat(this, 'A4', 90000)">4</div>
+          <div class="seat" onclick="clickSeat(this, 'A5', 90000)">5</div>
+          <div class="seat" onclick="clickSeat(this, 'A6', 90000)">6</div>
+          <div class="seat" onclick="clickSeat(this, 'A7', 90000)">7</div>
+          <div class="seat" onclick="clickSeat(this, 'A8', 90000)">8</div>
+        </div>
+        <!-- Hàng B (Thường + VIP) -->
+        <div class="seat-row">
+          <span class="row-name">B</span>
+          <div class="seat" onclick="clickSeat(this, 'B1', 90000)">1</div>
+          <div class="seat" onclick="clickSeat(this, 'B2', 90000)">2</div>
+          <div class="seat vip" onclick="clickSeat(this, 'B3', 110000)">3</div>
+          <div class="seat vip" onclick="clickSeat(this, 'B4', 110000)">4</div>
+          <div class="seat vip" onclick="clickSeat(this, 'B5', 110000)">5</div>
+          <div class="seat vip" onclick="clickSeat(this, 'B6', 110000)">6</div>
+          <div class="seat" onclick="clickSeat(this, 'B7', 90000)">7</div>
+          <div class="seat" onclick="clickSeat(this, 'B8', 90000)">8</div>
+        </div>
+        <!-- Hàng C (VIP 110k) -->
+        <div class="seat-row">
+          <span class="row-name">C</span>
+          <div class="seat" onclick="clickSeat(this, 'C1', 90000)">1</div>
+          <div class="seat" onclick="clickSeat(this, 'C2', 90000)">2</div>
+          <div class="seat vip" onclick="clickSeat(this, 'C3', 110000)">3</div>
+          <div class="seat vip selected" onclick="clickSeat(this, 'C4', 110000)">4</div>
+          <div class="seat vip selected" onclick="clickSeat(this, 'C5', 110000)">5</div>
+          <div class="seat vip" onclick="clickSeat(this, 'C6', 110000)">6</div>
+          <div class="seat" onclick="clickSeat(this, 'C7', 90000)">7</div>
+          <div class="seat" onclick="clickSeat(this, 'C8', 90000)">8</div>
+        </div>
+        <!-- Hàng D (Ghế Đôi Sweetbox 220k/cặp) -->
+        <div class="seat-row" style="margin-top:6px;">
+          <span class="row-name">D</span>
+          <div class="seat couple" onclick="clickSeat(this, 'D1-Đôi', 220000)">D1 (Đôi)</div>
+          <div class="seat couple" onclick="clickSeat(this, 'D2-Đôi', 220000)">D2 (Đôi)</div>
+          <div class="seat couple" onclick="clickSeat(this, 'D3-Đôi', 220000)">D3 (Đôi)</div>
+        </div>
+      </div>
+
+      <!-- Chú thích loại ghế -->
+      <div style="display:flex; justify-content:center; gap:14px; margin:14px 10px; font-size:11px; color:var(--text-muted);">
+        <div style="display:flex; align-items:center; gap:5px;"><div class="seat" style="width:18px; height:18px;"></div> Thường 90k</div>
+        <div style="display:flex; align-items:center; gap:5px;"><div class="seat vip" style="width:18px; height:18px;"></div> VIP 110k</div>
+        <div style="display:flex; align-items:center; gap:5px;"><div class="seat couple" style="width:30px; height:18px; font-size:9px;">Đôi</div> Sweetbox</div>
+        <div style="display:flex; align-items:center; gap:5px;"><div class="seat selected" style="width:18px; height:18px;"></div> Đang chọn</div>
+      </div>
+
+      <!-- Sticky Flow Action Bar -->
+      <div class="sticky-flow-footer">
+        <div class="flow-price-block">
+          <span class="flow-price-label">Ghế đã chọn: <b id="ui-seats-tag" style="color:#fff;">C4, C5</b></span>
+          <div class="flow-price-val" id="ui-seats-total">220.000 đ</div>
+        </div>
+        <button class="touch-btn btn-cta-primary" style="flex:1; height:52px;" onclick="goToFnbStep()">
+          Tiếp Tục Chọn Bắp Nước 🍿
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== BƯỚC 2: BẮP NƯỚC (F&B) ==================== -->
+    <div id="screen-fnb-flow" class="screen-view">
+      <div class="top-header">
+        <button class="touch-btn btn-circle-50" onclick="switchBookingStep('screen-booking-flow')">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <span class="header-title-text">Bắp Nước & Combo</span>
+        <button class="touch-btn" style="height:44px; color:var(--text-muted); font-size:14px; font-weight:700;" onclick="goToCheckoutStep()">
+          Bỏ qua →
+        </button>
+      </div>
+
+      <div class="flow-steps">
+        <div class="step-item done"><span class="step-circle">✓</span> Ghế</div>
+        <div class="step-divider"></div>
+        <div class="step-item active"><span class="step-circle">2</span> Bắp nước</div>
+        <div class="step-divider"></div>
+        <div class="step-item"><span class="step-circle">3</span> Thanh toán</div>
+      </div>
+
+      <!-- Combo 1 -->
+      <div class="fnb-row">
+        <div>
+          <h4 style="font-size:16px; font-weight:800;">🍿 Combo Couple (1 Bắp + 2 Nước)</h4>
+          <p style="font-size:12px; color:var(--text-muted); margin:4px 0 6px;">1 Bắp ngọt 60oz + 2 Nước ngọt 32oz tự chọn</p>
+          <span style="font-size:17px; font-weight:900; color:var(--primary-red);">119.000 đ</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button class="counter-circle-btn" onclick="modifyFnb('fnb-c1', -1, 119000)">-</button>
+          <span id="fnb-c1" style="font-size:18px; font-weight:800; min-width:24px; text-align:center;">1</span>
+          <button class="counter-circle-btn" onclick="modifyFnb('fnb-c1', 1, 119000)">+</button>
+        </div>
+      </div>
+
+      <!-- Combo 2 -->
+      <div class="fnb-row">
+        <div>
+          <h4 style="font-size:16px; font-weight:800;">🧀 Bắp Phô Mai Khổng Lồ</h4>
+          <p style="font-size:12px; color:var(--text-muted); margin:4px 0 6px;">Bắp rang bơ lắc bột phô mai béo ngậy</p>
+          <span style="font-size:17px; font-weight:900; color:var(--primary-red);">65.000 đ</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button class="counter-circle-btn" onclick="modifyFnb('fnb-c2', -1, 65000)">-</button>
+          <span id="fnb-c2" style="font-size:18px; font-weight:800; min-width:24px; text-align:center;">0</span>
+          <button class="counter-circle-btn" onclick="modifyFnb('fnb-c2', 1, 65000)">+</button>
+        </div>
+      </div>
+
+      <div class="sticky-flow-footer">
+        <div class="flow-price-block">
+          <span class="flow-price-label">Tổng vé + Bắp nước</span>
+          <div class="flow-price-val" id="ui-fnb-grand-total">339.000 đ</div>
+        </div>
+        <button class="touch-btn btn-cta-primary" style="flex:1; height:52px;" onclick="goToCheckoutStep()">
+          Sang Thanh Toán
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== BƯỚC 3: THANH TOÁN (CHECKOUT) ==================== -->
+    <div id="screen-checkout-flow" class="screen-view">
+      <div class="top-header">
+        <button class="touch-btn btn-circle-50" onclick="switchBookingStep('screen-fnb-flow')">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <span class="header-title-text">Xác Nhận & Thanh Toán</span>
+        <div style="font-size:12px; font-weight:800; color:var(--accent-yellow); background:#2E2413; padding:6px 12px; border-radius:14px;">
+          ⏳ 09:59
+        </div>
+      </div>
+
+      <div class="flow-steps">
+        <div class="step-item done"><span class="step-circle">✓</span> Ghế</div>
+        <div class="step-divider"></div>
+        <div class="step-item done"><span class="step-circle">✓</span> Bắp nước</div>
+        <div class="step-divider"></div>
+        <div class="step-item active"><span class="step-circle">3</span> Thanh toán</div>
+      </div>
+
+      <!-- Tóm tắt đơn hàng -->
+      <div style="background:var(--bg-card); border-radius:var(--radius-lg); padding:16px; margin:14px 18px; border:1px solid var(--border-color);">
+        <h4 style="font-size:16px; font-weight:800; margin-bottom:6px;" id="checkout-movie-name">Vùng Đất Quỷ Dữ: Hồi Kết</h4>
+        <div style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+          <div>📅 Suất chiếu: <b>18:30 • Hôm nay</b></div>
+          <div>📍 Rạp: <b>Cinemax Landmark 81 • Phòng 04</b></div>
+          <div>💺 Ghế đã chọn: <b id="checkout-seats-desc" style="color:var(--primary-red);">C4, C5 (VIP)</b></div>
+          <div>🍿 Bắp nước: <b id="checkout-fnb-desc">1x Combo Couple</b></div>
+        </div>
+      </div>
+
+      <!-- Áp dụng mã ưu đãi -->
+      <div style="margin:0 18px 12px; display:flex; gap:8px;">
+        <input type="text" id="voucher-input" class="ai-text-field" placeholder="Nhập mã voucher (VD: CINEMAX20)" value="CINEMAX20" style="height:48px;">
+        <button class="touch-btn" style="height:48px; padding:0 16px; background:var(--bg-card-elevated); border:1px solid var(--border-color); color:#fff; border-radius:var(--radius-md);" onclick="applyVoucher()">
+          Áp dụng
+        </button>
+      </div>
+
+      <!-- Phương thức thanh toán toàn màn hình, chạm thẻ bất kỳ -->
+      <div style="padding:4px 18px;">
+        <span style="font-size:13px; font-weight:800; color:var(--text-muted);">Chọn phương thức thanh toán:</span>
+      </div>
+
+      <div class="payment-full-card selected" onclick="pickPayment(this)">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; background:#A50064; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; font-size:12px;">MoMo</div>
+          <div>
+            <div style="font-size:15px; font-weight:800;">Ví MoMo</div>
+            <div style="font-size:12px; color:var(--accent-green);">Đã giảm 20.000đ từ Voucher</div>
+          </div>
+        </div>
+        <span style="font-size:18px;">✓</span>
+      </div>
+
+      <div class="payment-full-card" onclick="pickPayment(this)">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; background:#0068FF; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; font-size:11px;">Zalo</div>
+          <div>
+            <div style="font-size:15px; font-weight:800;">Ví ZaloPay</div>
+            <div style="font-size:12px; color:var(--text-muted);">Thanh toán bảo mật 1 chạm</div>
+          </div>
+        </div>
+        <span style="font-size:18px; color:var(--text-dim);">○</span>
+      </div>
+
+      <div class="payment-full-card" onclick="pickPayment(this)">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; background:#242530; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">💳</div>
+          <div>
+            <div style="font-size:15px; font-weight:800;">Thẻ ATM / Visa / Mastercard</div>
+            <div style="font-size:12px; color:var(--text-muted);">Cổng thanh toán Napas</div>
+          </div>
+        </div>
+        <span style="font-size:18px; color:var(--text-dim);">○</span>
+      </div>
+
+      <div class="sticky-flow-footer">
+        <div class="flow-price-block">
+          <span class="flow-price-label">Thực thu (Đã giảm 20k)</span>
+          <div class="flow-price-val" id="ui-checkout-final-price">319.000 đ</div>
+        </div>
+        <button class="touch-btn btn-cta-primary" style="flex:1; height:52px;" onclick="confirmOrderPayment()">
+          Thanh Toán Ngay 🔒
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== BƯỚC 4: VÉ THÀNH CÔNG (TICKET QR) ==================== -->
+    <div id="screen-ticket-done" class="screen-view">
+      <div class="top-header">
+        <div style="width:50px;"></div>
+        <span class="header-title-text">Vé Điện Tử Của Bạn</span>
+        <button class="touch-btn btn-circle-50" onclick="switchTab('tab-home')">✕</button>
+      </div>
+
+      <div style="background:#fff; color:#111; border-radius:24px; margin:20px; padding:22px; text-align:center; box-shadow:0 15px 40px rgba(0,0,0,0.6);">
+        <span style="background:#DCFCE7; color:#166534; font-size:12px; font-weight:800; padding:4px 12px; border-radius:16px;">
+          ✓ ĐẶT VÉ THÀNH CÔNG
+        </span>
+        <h3 style="font-size:20px; font-weight:900; color:#000; margin:10px 0 2px;">Vùng Đất Quỷ Dữ: Hồi Kết</h3>
+        <p style="font-size:13px; color:#555;">Cinemax Landmark 81 • Phòng 04</p>
+
+        <div style="display:flex; justify-content:space-around; margin:16px 0; border-top:1px dashed #ccc; border-bottom:1px dashed #ccc; padding:12px 0;">
+          <div><span style="font-size:11px; color:#777;">SUẤT</span><div style="font-size:16px; font-weight:900; color:#E50914;">18:30</div></div>
+          <div><span style="font-size:11px; color:#777;">NGÀY</span><div style="font-size:16px; font-weight:800;">19/10</div></div>
+          <div><span style="font-size:11px; color:#777;">GHẾ</span><div style="font-size:16px; font-weight:900;" id="ticket-seat-codes">C4, C5</div></div>
+        </div>
+
+        <div style="width:170px; height:170px; background:#000; margin:10px auto; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700;">
+          <div style="font-size:32px; margin-bottom:4px;">🏁</div>
+          <div>MÃ CHECK-IN</div>
+          <div style="color:var(--accent-yellow); font-size:14px;">#CX-98214</div>
+        </div>
+        <p style="font-size:11px; color:#777; margin-top:8px;">Quét mã tại cổng soát vé rạp để vào xem phim</p>
+      </div>
+
+      <div style="padding:0 20px; display:flex; flex-direction:column; gap:12px;">
+        <button class="touch-btn" style="height:52px; background:var(--bg-card); border:1px solid var(--border-color); color:#fff; border-radius:var(--radius-full);" onclick="alert('Đã lưu vé điện tử vào ứng dụng Apple / Google Wallet!')">
+          📲 Thêm Vào Apple / Google Wallet
+        </button>
+        <button class="touch-btn btn-cta-primary" onclick="switchTab('tab-home')">
+          Quay Về Trang Chủ
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: BẮP NƯỚC (DIRECT STORE) ==================== -->
+    <div id="tab-store" class="screen-view">
+      <div class="top-header">
+        <span class="header-title-text">Bắp Nước & Quầy Bar</span>
+        <button class="touch-btn btn-circle-50" onclick="alert('Giỏ hàng 1 món')">🛒</button>
+      </div>
+      <div style="padding:14px 18px 4px;">
+        <h3 style="font-size:16px; font-weight:800;">Khuyến Mãi Độc Quyền Khi Đặt Trước</h3>
+      </div>
+      <div class="fnb-row">
+        <div>
+          <h4 style="font-size:15px; font-weight:800;">🍿 Combo Siêu Phẩm Avengers</h4>
+          <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Kèm bình nước hình Người Sắt giới hạn</p>
+          <span style="font-size:16px; font-weight:900; color:var(--primary-red);">189.000 đ</span>
+        </div>
+        <button class="touch-btn" style="height:44px; padding:0 16px; background:var(--primary-red); color:#fff; border-radius:10px; font-weight:700;" onclick="alert('Đã thêm combo vào giỏ hàng!')">Thêm +</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: TÀI KHOẢN & VÉ CỦA TÔI ==================== -->
+    <div id="tab-account" class="screen-view">
+      <div class="top-header">
+        <span class="header-title-text">Tài Khoản & Vé Của Tôi</span>
+        <button class="touch-btn btn-circle-50" onclick="alert('Cài đặt thông báo')">⚙️</button>
+      </div>
+
+      <div style="padding:18px; text-align:center;">
+        <div style="width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg, #E50914, #B81D24); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900;">
+          A
+        </div>
+        <h2 style="font-size:19px; font-weight:900;">Nguyễn Văn A</h2>
+        <p style="font-size:13px; color:var(--accent-yellow); font-weight:700;">⭐ Thành viên Gold Cinemax</p>
+      </div>
+
+      <div style="padding:0 18px; display:flex; flex-direction:column; gap:10px;">
+        <div class="fnb-row" style="margin:0; cursor:pointer;" onclick="switchBookingStep('screen-ticket-done')">
+          <div>
+            <div style="font-size:15px; font-weight:800;">🎟️ Vé Phim Sắp Xem (1 Vé)</div>
+            <div style="font-size:12px; color:var(--text-muted);">Vùng Đất Quỷ Dữ • 18:30 Hôm nay</div>
+          </div>
+          <span style="font-size:18px;">→</span>
+        </div>
+        <div class="fnb-row" style="margin:0; cursor:pointer;" onclick="alert('Mở lịch sử 12 vé đã xem')">
+          <div style="font-size:15px; font-weight:800;">📜 Lịch Sử Đặt Vé (12 phim)</div>
+          <span style="font-size:18px;">→</span>
+        </div>
+        <div class="fnb-row" style="margin:0; cursor:pointer;" onclick="alert('Đổi điểm tích lũy quà tặng')">
+          <div style="font-size:15px; font-weight:800;">🎁 Đổi Điểm Thưởng (1.450 điểm)</div>
+          <span style="font-size:18px;">→</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HÀNG CUỐI CỐ ĐỊNH (BOTTOM NAVIGATION) ==================== -->
+    <div class="fixed-bottom-nav">
+      <div class="nav-tab active" onclick="switchTab('tab-home', this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        <span>Trang chủ</span>
+      </div>
+
+      <div class="nav-tab" onclick="switchBookingStep('screen-booking-flow', this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+        <span>Đặt vé</span>
+      </div>
+
+      <div class="nav-tab nav-ai" onclick="switchTab('tab-ai', this)">
+        <span style="font-size:22px; line-height:1;">🤖</span>
+        <span>AI Gợi ý</span>
+        <span class="nav-badge">HOT</span>
+      </div>
+
+      <div class="nav-tab" onclick="switchTab('tab-store', this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+        <span>Bắp nước</span>
+      </div>
+
+      <div class="nav-tab" onclick="switchTab('tab-account', this)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        <span>Tài khoản</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Xử Lý Logic Tương Tác & AI Agent -->
+  <script>
+    // State quản lý đặt vé
+    let selectedSeats = ['C4', 'C5'];
+    let seatTotal = 220000;
+    let fnbTotal = 119000;
+    let voucherDiscount = 20000;
+
+    // Chuyển Tab chính
+    function switchTab(tabId, navEl = null) {
+      document.querySelectorAll('.screen-view').forEach(view => view.classList.remove('active'));
+      const target = document.getElementById(tabId);
+      if (target) {
+        target.classList.add('active');
+        target.scrollTop = 0;
+      }
+      if (navEl) {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        navEl.classList.add('active');
+      }
+    }
+
+    // Chuyển giữa các bước trong luồng Đặt vé
+    function switchBookingStep(stepId, navEl = null) {
+      document.querySelectorAll('.screen-view').forEach(view => view.classList.remove('active'));
+      const target = document.getElementById(stepId);
+      if (target) {
+        target.classList.add('active');
+        target.scrollTop = 0;
+      }
+      if (navEl) {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        navEl.classList.add('active');
+      }
+    }
+
+    // Bắt đầu đặt vé từ một phim bất kỳ
+    function startBooking(movieTitle, basePrice) {
+      document.getElementById('booking-movie-title').textContent = movieTitle;
+      document.getElementById('checkout-movie-name').textContent = movieTitle;
+      switchBookingStep('screen-booking-flow');
+    }
+
+    // Chọn ngày và giờ
+    function pickDate(el) {
+      document.querySelectorAll('.date-tap-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function pickTime(el) {
+      document.querySelectorAll('.showtime-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // CHỌN CHỖ NGỒI BẤT KỲ (TỰ DO TOGGLE)
+    function clickSeat(el, seatCode, price) {
+      if (el.classList.contains('occupied')) return;
+      if (el.classList.contains('selected')) {
+        el.classList.remove('selected');
+        selectedSeats = selectedSeats.filter(s => s !== seatCode);
+        seatTotal -= price;
+      } else {
+        el.classList.add('selected');
+        selectedSeats.push(seatCode);
+        seatTotal += price;
+      }
+      refreshSeatUI();
+    }
+
+    // CHỌN NHANH THEO MẪU CÓ SẴN (PRESET MOCK)
+    function applyPresetSeats(type) {
+      // Bỏ chọn tất cả trước
+      document.querySelectorAll('.seat').forEach(s => {
+        if (!s.classList.contains('occupied')) s.classList.remove('selected');
+      });
+      selectedSeats = [];
+      seatTotal = 0;
+
+      if (type === 'best_vip') {
+        selectedSeats = ['C4', 'C5'];
+        seatTotal = 220000;
+        document.querySelectorAll('.seat').forEach(s => {
+          if (s.textContent.trim() === '4' && s.classList.contains('vip')) s.classList.add('selected');
+          if (s.textContent.trim() === '5' && s.classList.contains('vip')) s.classList.add('selected');
+        });
+      } else if (type === 'center_view') {
+        selectedSeats = ['B3', 'B4'];
+        seatTotal = 220000;
+        document.querySelectorAll('.seat').forEach(s => {
+          if (s.parentElement.children[0].textContent === 'B') {
+            if (s.textContent.trim() === '3' || s.textContent.trim() === '4') s.classList.add('selected');
+          }
+        });
+      } else if (type === 'sweetbox') {
+        selectedSeats = ['D1 (Đôi)'];
+        seatTotal = 220000;
+        document.querySelectorAll('.seat.couple').forEach(s => {
+          if (s.textContent.includes('D1')) s.classList.add('selected');
+        });
+      }
+      refreshSeatUI();
+    }
+
+    function refreshSeatUI() {
+      const tag = document.getElementById('ui-seats-tag');
+      const val = document.getElementById('ui-seats-total');
+      tag.textContent = selectedSeats.length ? selectedSeats.join(', ') : 'Chưa chọn';
+      val.textContent = seatTotal.toLocaleString('vi-VN') + ' đ';
+
+      // Cập nhật cho bước checkout & ticket
+      const desc = document.getElementById('checkout-seats-desc');
+      if (desc) desc.textContent = selectedSeats.length ? selectedSeats.join(', ') : 'Chưa chọn';
+      const ticketCodes = document.getElementById('ticket-seat-codes');
+      if (ticketCodes) ticketCodes.textContent = selectedSeats.length ? selectedSeats.join(', ') : 'C4, C5';
+
+      calcGrandTotal();
+    }
+
+    // Điều chỉnh số lượng bắp nước
+    function modifyFnb(counterId, delta, priceUnit) {
+      const el = document.getElementById(counterId);
+      let count = parseInt(el.textContent) + delta;
+      if (count < 0) count = 0;
+      el.textContent = count;
+
+      const c1 = parseInt(document.getElementById('fnb-c1').textContent);
+      const c2 = parseInt(document.getElementById('fnb-c2').textContent);
+      fnbTotal = (c1 * 119000) + (c2 * 65000);
+      calcGrandTotal();
+    }
+
+    function calcGrandTotal() {
+      const grand = seatTotal + fnbTotal;
+      const el = document.getElementById('ui-fnb-grand-total');
+      if (el) el.textContent = grand.toLocaleString('vi-VN') + ' đ';
+
+      const finalPrice = Math.max(0, grand - voucherDiscount);
+      const finalEl = document.getElementById('ui-checkout-final-price');
+      if (finalEl) finalEl.textContent = finalPrice.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function goToFnbStep() {
+      if (!selectedSeats.length) {
+        alert('Vui lòng chọn ít nhất 1 chỗ ngồi!');
+        return;
+      }
+      switchBookingStep('screen-fnb-flow');
+    }
+
+    function goToCheckoutStep() {
+      calcGrandTotal();
+      switchBookingStep('screen-checkout-flow');
+    }
+
+    function pickPayment(el) {
+      document.querySelectorAll('.payment-full-card').forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('span:last-child').textContent = '○';
+        c.querySelector('span:last-child').style.color = 'var(--text-dim)';
+      });
+      el.classList.add('selected');
+      const mark = el.querySelector('span:last-child');
+      mark.textContent = '✓';
+      mark.style.color = '#fff';
+    }
+
+    function applyVoucher() {
+      const code = document.getElementById('voucher-input').value.trim().toUpperCase();
+      if (code === 'CINEMAX20') {
+        voucherDiscount = 20000;
+        alert('🎉 Áp dụng mã CINEMAX20 thành công: Giảm ngay 20.000đ!');
+      } else {
+        alert('Mã không hợp lệ hoặc đã hết hạn.');
+      }
+      calcGrandTotal();
+    }
+
+    function confirmOrderPayment() {
+      switchBookingStep('screen-ticket-done');
+    }
+
+    // ==================== TÍNH NĂNG AI AGENT GỢI Ý ====================
+    const mockMovies = [
+      {
+        title: "Vùng Đất Quỷ Dữ: Hồi Kết",
+        genre: "Hành động / Viễn tưởng",
+        rating: "9.2",
+        match: "98%",
+        desc: "Hành động kịch tính nghẹt thở, zombie biến chủng và màn đối đầu mãn nhãn.",
+        img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&auto=format&fit=crop",
+        price: 110000
+      },
+      {
+        title: "Chiến Binh Vũ Trụ",
+        genre: "Hành động / Không gian",
+        rating: "9.0",
+        match: "94%",
+        desc: "Hiệu ứng âm thanh chân thực, kỹ xảo hoành tráng, giải trí cực đã cho cuối tuần.",
+        img: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=300&auto=format&fit=crop",
+        price: 95000
+      },
+      {
+        title: "Hố Sâu Tử Thần",
+        genre: "Kinh dị / Giật gân",
+        rating: "8.7",
+        match: "91%",
+        desc: "Không khí u ám, jumpscare thót tim, cốt truyện twist bất ngờ.",
+        img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&auto=format&fit=crop",
+        price: 90000
+      },
+      {
+        title: "Mùa Hè Năm Ấy",
+        genre: "Tình cảm / Lãng mạn",
+        rating: "8.9",
+        match: "96%",
+        desc: "Nhẹ nhàng, sâu lắng, cảm xúc ngọt ngào phù hợp đi date 2 người.",
+        img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=300&auto=format&fit=crop",
+        price: 85000
+      }
+    ];
+
+    function quickAISearch(keyword) {
+      document.getElementById('ai-user-query').value = keyword;
+      triggerAIRecs();
+    }
+
+    function triggerAIRecs() {
+      const q = document.getElementById('ai-user-query').value.toLowerCase().trim();
+      const container = document.getElementById('ai-results-container');
+      container.innerHTML = `<div style="text-align:center; padding:30px; color:#C084FC;">🤖 AI Cinema Agent đang phân tích cảm xúc & tìm suất chiếu phù hợp...</div>`;
+
+      setTimeout(() => {
+        let results = mockMovies;
+        if (q.includes('kinh dị')) {
+          results = [mockMovies[2], mockMovies[0]];
+        } else if (q.includes('date') || q.includes('người yêu') || q.includes('ngọt')) {
+          results = [mockMovies[3], mockMovies[1]];
+        } else if (q.includes('hành động')) {
+          results = [mockMovies[0], mockMovies[1]];
+        }
+
+        container.innerHTML = results.map(m => `
+          <div class="movie-rec-card">
+            <img src="${m.img}" style="width:84px; height:120px; object-fit:cover; border-radius:12px;">
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <h4 style="font-size:15px; font-weight:800;">${m.title}</h4>
+                  <span style="background:rgba(16,185,129,0.2); color:var(--accent-green); font-size:11px; font-weight:800; padding:2px 6px; border-radius:6px;">${m.match} MATCH</span>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">${m.desc}</p>
+              </div>
+              <button class="touch-btn btn-cta-primary" style="height:44px; font-size:13px;" onclick="startBooking('${m.title}', ${m.price})">
+                Đặt Vé Phim Này Ngay
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }, 350);
+    }
+  </script>
+</body>
+</html>
